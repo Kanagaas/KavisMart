@@ -191,7 +191,7 @@ async function loadCloudWorkspace(){
    clearTimeout(cloudTimer);cloudTimer=setTimeout(syncCloud,500);
   }else{
    cloudProjectId=null;
-   await syncCloud();
+   setTimeout(()=>syncCloud(),0);
   }
   cloudNotice('Cloud sync: connected');
  }catch(error){cloudNotice('Cloud sync: unavailable');toast('Cloud load failed: '+(error.message||'Check your Supabase setup'))}
