@@ -32,7 +32,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{display:g
  <div class="sidefoot">KavisMart · Build. Create. Sell.<br>Preview workspace · v1.0</div>
 </aside>
 <main class="main">
- <header class="top"><div class="split"><button class="btn secondary hamb" id="hamb">☰</button><span class="crumb">Workspace / <b id="crumb">Dashboard</b></span></div><div class="topright"><a class="pill" href="/account.html" style="text-decoration:none">My account / Sign in</a><div class="avatar">KM</div></div></header>
+ <header class="top"><div class="split"><button class="btn secondary hamb" id="hamb">☰</button><span class="crumb">Workspace / <b id="crumb">Dashboard</b></span></div><div class="topright"><span class="pill" id="cloudStatus">Cloud sync: checking…</span><a class="pill" href="/account.html" style="text-decoration:none">My account / Sign in</a><div class="avatar">KM</div></div></header>
  <div class="content">
   <section class="view active" id="v-dashboard">
    <div class="hero"><div><div class="eyebrow">YOUR CREATOR BUSINESS, ONE WORKSPACE</div><h1>Create once. Sell everywhere.</h1><p>Turn ideas into ebooks and digital products, prepare marketplace listings, and run your launch campaigns from one studio.</p></div><button class="btn" onclick="show('ebook')">＋ Create a product</button></div>
@@ -149,11 +149,69 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{display:g
   </section>
  </div>
 </main></div><div class="toast" id="toast"></div>
-<script>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const KEY='km_creator_commerce_v1';
+let cloudClient=null, cloudUser=null, cloudProjectId=null, cloudTimer=null, cloudLoading=false;
 let state=load();
 function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'null')||{};return {products:Array.isArray(saved.products)?saved.products:[],campaigns:Array.isArray(saved.campaigns)?saved.campaigns:[],settings:saved.settings&&typeof saved.settings==='object'?saved.settings:{}}}catch(e){return {products:[],campaigns:[],settings:{}}}}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));refresh()}catch(e){toast('Browser storage is unavailable. Export your work or enable site storage.')}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));refresh();if(cloudClient&&cloudUser&&!cloudLoading){clearTimeout(cloudTimer);cloudTimer=setTimeout(syncCloud,900)}}catch(e){toast('Browser storage is unavailable. Export your work or enable site storage.')}}
+
+function cloudNotice(message){const el=document.getElementById('cloudStatus');if(el)el.textContent=message}
+async function syncCloud(){
+ if(!cloudClient||!cloudUser||cloudLoading)return;
+ try{
+  cloudNotice('Cloud sync: saving…');
+  const payload={user_id:cloudUser.id,title:'Creator Studio Workspace',app_key:'creator-studio-workspace',content:state,updated_at:new Date().toISOString()};
+  if(cloudProjectId){
+   const {error}=await cloudClient.from('projects').update(payload).eq('id',cloudProjectId).eq('user_id',cloudUser.id);
+   if(error)throw error;
+  }else{
+   const {data,error}=await cloudClient.from('projects').insert(payload).select('id').single();
+   if(error)throw error;
+   cloudProjectId=data.id;
+  }
+  cloudNotice('Cloud sync: saved');
+ }catch(error){cloudNotice('Cloud sync: error');toast('Cloud save failed: '+(error.message||'Check account and project permissions'))}
+}
+async function loadCloudWorkspace(){
+ if(!cloudClient||!cloudUser)return;
+ cloudLoading=true;
+ try{
+  cloudNotice('Cloud sync: loading…');
+  const {data,error}=await cloudClient.from('projects').select('id,content').eq('user_id',cloudUser.id).eq('app_key','creator-studio-workspace').order('updated_at',{ascending:false}).limit(1).maybeSingle();
+  if(error)throw error;
+  if(data&&data.content&&typeof data.content==='object'){
+   cloudProjectId=data.id;
+   const remote=data.content;
+   const merge=(a,b)=>{const map=new Map();[...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])].forEach(x=>{if(x&&x.id)map.set(x.id,x)});return [...map.values()]};
+   state={products:merge(remote.products,state.products),campaigns:merge(remote.campaigns,state.campaigns),settings:remote.settings&&typeof remote.settings==='object'?remote.settings:state.settings};
+   localStorage.setItem(KEY,JSON.stringify(state));
+   refresh();
+   clearTimeout(cloudTimer);cloudTimer=setTimeout(syncCloud,500);
+  }else{
+   cloudProjectId=null;
+   await syncCloud();
+  }
+  cloudNotice('Cloud sync: connected');
+ }catch(error){cloudNotice('Cloud sync: unavailable');toast('Cloud load failed: '+(error.message||'Check your Supabase setup'))}
+ finally{cloudLoading=false}
+}
+async function initCloud(){
+ const cfg=window.KAVISMART_SUPABASE||{};
+ if(!cfg.url||!cfg.anonKey){cloudNotice('Cloud sync: not configured');return}
+ try{
+  cloudClient=createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data,error}=await cloudClient.auth.getSession();if(error)throw error;
+  cloudUser=data.session?.user||null;
+  if(cloudUser)await loadCloudWorkspace();else cloudNotice('Cloud sync: sign in to enable');
+  cloudClient.auth.onAuthStateChange((_event,session)=>{
+   cloudUser=session?.user||null;cloudProjectId=null;
+   if(cloudUser)setTimeout(()=>loadCloudWorkspace(),0);else cloudNotice('Cloud sync: sign in to enable');
+  });
+ }catch(error){cloudNotice('Cloud sync: initialization failed');toast('Supabase connection failed: '+(error.message||'Check configuration'))}
+}
+
 function uid(){return 'KM-'+Date.now().toString(36).toUpperCase()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)}
@@ -198,5 +256,6 @@ document.getElementById('exportBackup').onclick=()=>download('kavismart-workspac
 document.getElementById('saveSettings').onclick=()=>{state.settings={name:document.getElementById('workspaceName').value,tagline:document.getElementById('workspaceTagline').value};persist();toast('Settings saved locally')};
 document.getElementById('clearData').onclick=()=>{if(confirm('This removes only this browser preview data. Continue?')){state={products:[],campaigns:[],settings:{}};persist();renderLibrary();toast('Local demo data cleared')}};
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+await initCloud();
 refresh();
 </script></body></html>
