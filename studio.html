@@ -152,8 +152,8 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{display:g
 <script>
 const KEY='km_creator_commerce_v1';
 let state=load();
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{products:[],campaigns:[],settings:{}}}catch(e){return {products:[],campaigns:[],settings:{}}}}
-function persist(){localStorage.setItem(KEY,JSON.stringify(state));refresh()}
+function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'null')||{};return {products:Array.isArray(saved.products)?saved.products:[],campaigns:Array.isArray(saved.campaigns)?saved.campaigns:[],settings:saved.settings&&typeof saved.settings==='object'?saved.settings:{}}}catch(e){return {products:[],campaigns:[],settings:{}}}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));refresh()}catch(e){toast('Browser storage is unavailable. Export your work or enable site storage.')}}
 function uid(){return 'KM-'+Date.now().toString(36).toUpperCase()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)}
