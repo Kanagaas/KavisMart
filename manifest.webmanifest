@@ -3,7 +3,7 @@
   "short_name": "KavisMart Studio",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#081326",
-  "theme_color": "#08152b",
+  "background_color": "#041f18",
+  "theme_color": "#041f18",
   "description": "Create ebooks and digital products, prepare listings and launch campaigns."
 }
