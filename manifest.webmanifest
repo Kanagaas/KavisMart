@@ -1,7 +1,7 @@
 {
   "name": "KavisMart Creator Commerce Studio",
   "short_name": "KavisMart Studio",
-  "start_url": "/",
+  "start_url": "/studio.html",
   "display": "standalone",
   "background_color": "#041f18",
   "theme_color": "#041f18",
