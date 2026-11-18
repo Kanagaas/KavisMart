@@ -1,5 +1,5 @@
-const CACHE='km-studio-fix-v2';
-const ASSETS=['/','/index.html','/marketplace.html','/studio.html','/manifest.webmanifest'];
+const CACHE='km-auth-v1';
+const ASSETS=['/','/index.html','/marketplace.html','/studio.html','/manifest.webmanifest','/account.html','/supabase-config.js'];
 
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
