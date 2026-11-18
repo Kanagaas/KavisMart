@@ -3,5 +3,5 @@
 // Never put a Supabase secret key, service_role key, database password, or AI key here.
 window.KAVISMART_SUPABASE = {
   url: https://hvfbykwhianbgfqsnhio.supabase.co
-  anonKey: "YOUR_SUPABASE_PUBLISHABLE_KEY"
+  anonKey: sb_publishable_7RGsJU15RA9Hd_P4HEWU1g_J83pmHL0
 };
