@@ -1,2 +1,2 @@
-# KavisMart-EBooks-Digital-Products-Generator-
+# KavisMart
 Digital Products Factory 
