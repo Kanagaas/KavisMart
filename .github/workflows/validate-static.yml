@@ -1,0 +1,21 @@
+name: Validate KavisMart static deployment
+on:
+  push:
+    branches: [main, 'audit/**']
+  pull_request:
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kavismart-static-dist
+          path: dist/
+          if-no-files-found: error
