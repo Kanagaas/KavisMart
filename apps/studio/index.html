@@ -52,7 +52,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{display:g
      <div class="item"><span>01 · Create your product</span><span class="tag">Start here</span></div><div class="item"><span>02 · Package and proofread</span><span class="tag gray">Next</span></div><div class="item"><span>03 · Prepare channel listings</span><span class="tag gray">Next</span></div><div class="item"><span>04 · Publish and promote</span><span class="tag gray">Next</span></div>
     </div></div>
    </div>
-   <div class="card" style="margin-top:15px"><div class="split"><h3 class="sectiontitle">Recent products</h3><button class="btn secondary" onclick="show('library')">Open library →</button></div><div id="recentList" class="empty">Your products will appear here after you create and save one.</div></div>
+   <div class="card" style="margin-top:15px"><div class="split"><h3 class="sectiontitle">Cloud & Recovery</h3><span class="tag gold">Backup tools</span></div><p class="muted small">Manual sync, local backup export and JSON recovery. Local autosave remains active if cloud is unavailable.</p><div class="actions"><button class="btn" id="manualCloudSave">Save to cloud now</button><button class="btn secondary" id="backupDownload">Export backup</button><label class="btn secondary" for="backupImport" style="cursor:pointer">Restore JSON backup</label><input id="backupImport" type="file" accept=".json,application/json" style="display:none"></div><div id="recoveryStatus" class="notice">Recovery status: local browser workspace.</div></div><div class="card" style="margin-top:15px"><div class="split"><h3 class="sectiontitle">Recent products</h3><button class="btn secondary" onclick="show('library')">Open library →</button></div><div id="recentList" class="empty">Your products will appear here after you create and save one.</div></div>
   </section>
 
   <section class="view" id="v-ebook">
@@ -158,60 +158,11 @@ function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'null')||{
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));refresh();if(cloudClient&&cloudUser&&!cloudLoading){clearTimeout(cloudTimer);cloudTimer=setTimeout(syncCloud,900)}}catch(e){toast('Browser storage is unavailable. Export your work or enable site storage.')}}
 
 function cloudNotice(message){const el=document.getElementById('cloudStatus');if(el)el.textContent=message}
-async function syncCloud(){
- if(!cloudClient||!cloudUser||cloudLoading)return;
- try{
-  cloudNotice('Cloud sync: saving…');
-  const payload={user_id:cloudUser.id,title:'Creator Studio Workspace',app_key:'creator-studio-workspace',content:state,updated_at:new Date().toISOString()};
-  if(cloudProjectId){
-   const {error}=await cloudClient.from('projects').update(payload).eq('id',cloudProjectId).eq('user_id',cloudUser.id);
-   if(error)throw error;
-  }else{
-   const {data,error}=await cloudClient.from('projects').insert(payload).select('id').single();
-   if(error)throw error;
-   cloudProjectId=data.id;
-  }
-  cloudNotice('Cloud sync: saved');
- }catch(error){cloudNotice('Cloud sync: error');toast('Cloud save failed: '+(error.message||'Check account and project permissions'))}
-}
-async function loadCloudWorkspace(){
- if(!cloudClient||!cloudUser)return;
- cloudLoading=true;
- try{
-  cloudNotice('Cloud sync: loading…');
-  const {data,error}=await cloudClient.from('projects').select('id,content').eq('user_id',cloudUser.id).eq('app_key','creator-studio-workspace').order('updated_at',{ascending:false}).limit(1).maybeSingle();
-  if(error)throw error;
-  if(data&&data.content&&typeof data.content==='object'){
-   cloudProjectId=data.id;
-   const remote=data.content;
-   const merge=(a,b)=>{const map=new Map();[...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])].forEach(x=>{if(x&&x.id)map.set(x.id,x)});return [...map.values()]};
-   state={products:merge(remote.products,state.products),campaigns:merge(remote.campaigns,state.campaigns),settings:remote.settings&&typeof remote.settings==='object'?remote.settings:state.settings};
-   localStorage.setItem(KEY,JSON.stringify(state));
-   refresh();
-   clearTimeout(cloudTimer);cloudTimer=setTimeout(syncCloud,500);
-  }else{
-   cloudProjectId=null;
-   setTimeout(()=>syncCloud(),0);
-  }
-  cloudNotice('Cloud sync: connected');
- }catch(error){cloudNotice('Cloud sync: unavailable');toast('Cloud load failed: '+(error.message||'Check your Supabase setup'))}
- finally{cloudLoading=false}
-}
-async function initCloud(){
- const cfg=window.KAVISMART_SUPABASE||{};
- if(!cfg.url||!cfg.anonKey){cloudNotice('Cloud sync: not configured');return}
- try{
-  cloudClient=createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  const {data,error}=await cloudClient.auth.getSession();if(error)throw error;
-  cloudUser=data.session?.user||null;
-  if(cloudUser)await loadCloudWorkspace();else cloudNotice('Cloud sync: sign in to enable');
-  cloudClient.auth.onAuthStateChange((_event,session)=>{
-   cloudUser=session?.user||null;cloudProjectId=null;
-   if(cloudUser)setTimeout(()=>loadCloudWorkspace(),0);else cloudNotice('Cloud sync: sign in to enable');
-  });
- }catch(error){cloudNotice('Cloud sync: initialization failed');toast('Supabase connection failed: '+(error.message||'Check configuration'))}
-}
-
+function backupLocal(label='autosave'){try{localStorage.setItem(KEY+'_backup',JSON.stringify({version:1,label,created_at:new Date().toISOString(),user_id:cloudUser?.id||null,state}))}catch(e){console.warn('Backup failed',e)}}
+function exportWorkspace(){download('kavismart-workspace-backup.json',JSON.stringify({version:1,exported_at:new Date().toISOString(),state},null,2),'application/json')}
+async function syncCloud(){if(!cloudClient||!cloudUser||cloudLoading)return;try{backupLocal('pre-cloud-save');cloudNotice('Cloud sync: saving…');const payload={user_id:cloudUser.id,title:'Creator Studio Workspace',app_key:'creator-studio-workspace',content:state,updated_at:new Date().toISOString()};if(cloudProjectId){const {error}=await cloudClient.from('projects').update(payload).eq('id',cloudProjectId).eq('user_id',cloudUser.id).eq('app_key','creator-studio-workspace');if(error)throw error}else{const {data,error}=await cloudClient.from('projects').insert(payload).select('id').single();if(error)throw error;cloudProjectId=data.id}cloudNotice('Cloud sync: saved · '+new Date().toLocaleTimeString())}catch(error){cloudNotice('Cloud sync: failed · local backup retained');toast('Cloud save failed: '+(error.message||'permissions/schema error'))}}
+async function loadCloudWorkspace(){if(!cloudClient||!cloudUser)return;cloudLoading=true;try{cloudNotice('Cloud sync: loading…');const {data,error}=await cloudClient.from('projects').select('id,content,updated_at').eq('user_id',cloudUser.id).eq('app_key','creator-studio-workspace').order('updated_at',{ascending:false}).limit(1).maybeSingle();if(error)throw error;backupLocal('before-cloud-load');if(data&&data.content&&typeof data.content==='object'){cloudProjectId=data.id;const remote=data.content,local=state;const merge=(a,b)=>{const map=new Map();[...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])].forEach(x=>{if(x&&x.id)map.set(x.id,x)});return [...map.values()]};state={products:merge(remote.products,local.products),campaigns:merge(remote.campaigns,local.campaigns),settings:remote.settings&&typeof remote.settings==='object'?remote.settings:local.settings};localStorage.setItem(KEY,JSON.stringify(state));refresh();clearTimeout(cloudTimer);cloudTimer=setTimeout(syncCloud,600)}else{cloudProjectId=null;cloudNotice('Cloud sync: no cloud workspace yet');setTimeout(()=>syncCloud(),0)}}catch(error){cloudNotice('Cloud sync: load failed · local data preserved');toast('Cloud load failed: '+(error.message||'check table and RLS'))}finally{cloudLoading=false}}
+async function initCloud(){const cfg=window.KAVISMART_SUPABASE||{};if(!cfg.url||!cfg.anonKey){cloudNotice('Cloud sync: not configured');return}try{cloudClient=createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const {data,error}=await cloudClient.auth.getSession();if(error)throw error;cloudUser=data.session?.user||null;if(cloudUser)await loadCloudWorkspace();else cloudNotice('Cloud sync: sign in to enable · local mode');cloudClient.auth.onAuthStateChange((_event,session)=>{cloudUser=session?.user||null;cloudProjectId=null;clearTimeout(cloudTimer);if(cloudUser)setTimeout(()=>loadCloudWorkspace(),0);else cloudNotice('Cloud sync: signed out · local mode')})}catch(error){cloudNotice('Cloud sync: initialization failed');toast('Supabase connection failed: '+(error.message||'check configuration'))}}
 function uid(){return 'KM-'+Date.now().toString(36).toUpperCase()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)}
@@ -255,7 +206,10 @@ window.integrationInfo=integrationInfo;
 function refresh(){let p=state.products.length,c=state.campaigns.length;['statProducts','aProducts'].forEach(id=>document.getElementById(id).textContent=p);['statCampaigns','aCampaigns'].forEach(id=>document.getElementById(id).textContent=c);document.getElementById('aTypes').textContent=new Set(state.products.map(x=>x.type)).size;let recent=state.products.slice(0,4);document.getElementById('recentList').innerHTML=recent.length?recent.map(p=>`<div class="item"><div><b>${esc(p.name)}</b><div class="muted small">${esc(p.type)} · ${new Date(p.created).toLocaleDateString()}</div></div><span class="tag gold">Draft</span></div>`).join(''):'Your products will appear here after you create and save one.'}
 function copy(s){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(s).then(()=>toast('Copied to clipboard')).catch(()=>toast('Copy is not available in this browser'));else toast('Copy is not available in this browser')}
 function download(name,data,type){let blob=new Blob([data],{type}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
-document.getElementById('exportBackup').onclick=()=>download('kavismart-workspace-backup.json',JSON.stringify(state,null,2),'application/json');
+document.getElementById('exportBackup').onclick=exportWorkspace;
+document.getElementById('manualCloudSave').onclick=async()=>{if(!cloudClient||!cloudUser){toast('Sign in and configure Supabase to enable cloud save.');return}clearTimeout(cloudTimer);await syncCloud()};
+document.getElementById('backupDownload').onclick=exportWorkspace;
+document.getElementById('backupImport').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const obj=JSON.parse(await file.text()),incoming=obj.state||obj;if(!Array.isArray(incoming.products)||!Array.isArray(incoming.campaigns)||typeof incoming.settings!=='object')throw new Error('Backup format not recognized');if(!confirm('Restore backup? A backup of your current workspace will be saved first.'))return;backupLocal('before-restore');state={products:incoming.products,campaigns:incoming.campaigns,settings:incoming.settings||{}};localStorage.setItem(KEY,JSON.stringify(state));refresh();renderLibrary();if(cloudClient&&cloudUser){cloudProjectId=null;await syncCloud()}document.getElementById('recoveryStatus').textContent='Backup restored locally; cloud save attempted if signed in.';toast('Backup restored')}catch(err){toast('Restore failed: '+err.message)}finally{e.target.value=''}});
 document.getElementById('saveSettings').onclick=()=>{state.settings={name:document.getElementById('workspaceName').value,tagline:document.getElementById('workspaceTagline').value};persist();toast('Settings saved locally')};
 document.getElementById('clearData').onclick=()=>{if(confirm('This removes only this browser preview data. Continue?')){state={products:[],campaigns:[],settings:{}};persist();renderLibrary();toast('Local demo data cleared')}};
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
