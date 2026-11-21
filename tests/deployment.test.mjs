@@ -35,8 +35,12 @@ test('Studio and account can reference local Supabase config', async () => {
 
 test('browser configuration contains no privileged Supabase service role key', async () => {
   const js = await readFile(join(dist, 'supabase-config.js'), 'utf8');
-  assert.doesNotMatch(js, /service_role|sb_secret_/i);
-  assert.match(js, /KAVISMART_SUPABASE/);
+  // Comments may mention prohibited key names as warnings; validate
+  // executable configuration assignments instead of scanning comments.
+  const executable = js.replace(/^\\s*\\/\\/.*$/gm, '');
+  assert.doesNotMatch(executable, /\\bservice_role\\b|sb_secret_/i);
+  assert.match(executable, /KAVISMART_SUPABASE/);
+  assert.match(executable, /anonKey\\s*:\\s*['"]sb_publishable_/);
 });
 
 test('PWA start page is present in build', async () => {
