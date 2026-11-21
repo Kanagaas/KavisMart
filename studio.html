@@ -149,6 +149,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{display:g
   </section>
  </div>
 </main></div><div class="toast" id="toast"></div>
+<script src="/supabase-config.js"></script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const KEY='km_creator_commerce_v1';
@@ -164,8 +165,9 @@ async function syncCloud(){
   cloudNotice('Cloud sync: saving…');
   const payload={user_id:cloudUser.id,title:'Creator Studio Workspace',app_key:'creator-studio-workspace',content:state,updated_at:new Date().toISOString()};
   if(cloudProjectId){
-   const {error}=await cloudClient.from('projects').update(payload).eq('id',cloudProjectId).eq('user_id',cloudUser.id);
+   const {data,error}=await cloudClient.from('projects').update(payload).eq('id',cloudProjectId).eq('user_id',cloudUser.id).select('id').maybeSingle();
    if(error)throw error;
+   if(!data){cloudProjectId=null;throw new Error('Cloud project no longer exists or is inaccessible. Reload your workspace before saving.');}
   }else{
    const {data,error}=await cloudClient.from('projects').insert(payload).select('id').single();
    if(error)throw error;
