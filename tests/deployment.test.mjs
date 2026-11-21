@@ -37,10 +37,10 @@ test('browser configuration contains no privileged Supabase service role key', a
   const js = await readFile(join(dist, 'supabase-config.js'), 'utf8');
   // Comments may mention prohibited key names as warnings; validate
   // executable configuration assignments instead of scanning comments.
-  const executable = js.replace(/^\\s*\\/\\/.*$/gm, '');
-  assert.doesNotMatch(executable, /\\bservice_role\\b|sb_secret_/i);
+  const executable = js.replace(/^\s*\/\/.*$/gm, '');
+  assert.doesNotMatch(executable, /\bservice_role\b|sb_secret_/i);
   assert.match(executable, /KAVISMART_SUPABASE/);
-  assert.match(executable, /anonKey\\s*:\\s*['"]sb_publishable_/);
+  assert.match(executable, /anonKey\s*:\s*['"]sb_publishable_/);
 });
 
 test('PWA start page is present in build', async () => {
