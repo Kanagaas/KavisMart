@@ -1,0 +1,14 @@
+{
+  "name": "kavismart-static-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Static build and deployment validation for KavisMart",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/deployment.test.mjs",
+    "check": "npm run build && npm test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
