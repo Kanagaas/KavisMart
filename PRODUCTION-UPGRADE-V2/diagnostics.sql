@@ -3,12 +3,12 @@
 -- Run in Supabase SQL Editor; inspect outputs individually.
 
 -- 1. User tables and RLS flags
-select schemaname, tablename, rowsecurity, forcerowsecurity
-from pg_tables t
-left join pg_class c on c.relname = t.tablename
-left join pg_namespace n on n.nspname = t.schemaname and n.oid = c.relnamespace
-where schemaname = 'public'
-order by tablename;
+select n.nspname as schemaname, c.relname as tablename,
+       c.relrowsecurity as rowsecurity, c.relforcerowsecurity as forcerowsecurity
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relkind = 'r'
+order by c.relname;
 
 -- 2. Table columns and types
 select table_schema, table_name, column_name, data_type, udt_name,
