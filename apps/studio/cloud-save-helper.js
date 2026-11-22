@@ -1,8 +1,10 @@
 // KavisMart Studio cloud-save helper (ES module).
-// Pass an initialized Supabase client and the current authenticated user.
-// projects table expected: id UUID, user_id UUID, title, app_key, content JSON/JSONB, updated_at.
+// All mutations require an authenticated user and must be backed by owner-scoped RLS.
+function requireUser(supabase, user) {
+  if (!supabase || !user?.id) throw new Error("Sign in to use cloud projects.");
+}
 export async function saveProject({ supabase, user, project }) {
-  if (!supabase || !user?.id) throw new Error("Sign in to save projects to the cloud.");
+  requireUser(supabase, user);
   if (!project || typeof project !== "object") throw new Error("Project data is missing.");
   const payload = {
     user_id: user.id,
@@ -11,19 +13,24 @@ export async function saveProject({ supabase, user, project }) {
     content: project.content ?? project,
     updated_at: new Date().toISOString()
   };
-  if (project.id) payload.id = project.id;
-  const { data, error } = await supabase.from("projects").upsert(payload, { onConflict: "id" }).select("id,user_id,title,app_key,updated_at").single();
+  // Avoid a blind upsert: an existing ID must belong to this user.
+  const query = project.id
+    ? supabase.from("projects").update(payload).eq("id", project.id).eq("user_id", user.id)
+    : supabase.from("projects").insert(payload);
+  const { data, error } = await query.select("id,user_id,title,app_key,updated_at").single();
   if (error) throw error;
-  if (data.user_id !== user.id) throw new Error("Ownership verification failed.");
+  if (!data || data.user_id !== user.id) throw new Error("Ownership verification failed.");
   return data;
 }
-
 export async function loadProjects({ supabase, user }) {
-  if (!supabase || !user?.id) throw new Error("Sign in to load cloud projects.");
-  const { data, error } = await supabase.from("projects").select("id,user_id,title,app_key,content,updated_at").eq("user_id", user.id).order("updated_at", { ascending: false });
+  requireUser(supabase, user);
+  const { data, error } = await supabase.from("projects")
+    .select("id,user_id,title,app_key,content,updated_at")
+    .eq("user_id", user.id).order("updated_at", { ascending: false });
   if (error) throw error;
+  if ((data ?? []).some(row => row.user_id !== user.id))
+    throw new Error("Cloud project ownership mismatch.");
   return data ?? [];
 }
-
-// Use a UI-level debounce (e.g. 800–1500 ms) and show explicit Saved / Saving / Failed state.
-// Avoid silently overwriting newer edits: track a local revision and discard stale save results.
+// Keep a local backup until the server confirms a save.
+// UI must debounce writes and distinguish Saving, Saved, and Failed.
