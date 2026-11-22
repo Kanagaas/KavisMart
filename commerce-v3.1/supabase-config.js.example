@@ -1,0 +1,2 @@
+// Copy to supabase-config.js. This file is public-browser config only; secrets never belong here.
+window.KAVISMART_SUPABASE={url:"https://YOUR_PROJECT.supabase.co",anonKey:"YOUR_PUBLISHABLE_KEY"};
