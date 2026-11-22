@@ -1,0 +1,16 @@
+name: KavisMart Codespaces V1 Audit
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - km-codespaces-automation-v1
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run read-only audit
+        run: bash KM-CODESPACES-V1/scripts/km-audit.sh
