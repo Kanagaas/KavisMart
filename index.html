@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#071a35">
+<meta name="theme-color" content="#071426">
 <meta name="description" content="KavisMart helps creators and online sellers build digital products, organize workflows and launch faster with practical SaaS tools.">
 <link rel="canonical" href="https://kavismart.com/">
-<meta property="og:type" content="website"><meta property="og:title" content="KavisMart — Create. Automate. Grow."><meta property="og:description" content="Digital product creation and business tools for creators and online sellers."><meta property="og:url" content="https://kavismart.com/">
+<meta property="og:type" content="website"><meta property="og:title" content="KavisMart — Build. Automate. Launch."><meta property="og:description" content="Digital product creation and business tools for creators and online sellers."><meta property="og:url" content="https://kavismart.com/">
 <title>KavisMart | Digital Product Creation & Creator Tools</title>
 <style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif;color-scheme:dark;--bg:#071426;--panel:#0e2341;--panel2:#102b4f;--line:#24466c;--ink:#f6fbff;--muted:#b5c8dc;--cyan:#67dcf5;--gold:#e7c67b}
@@ -18,12 +18,27 @@
 @media(min-width:851px){.navlinks{display:flex!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
 .section{scroll-margin-top:100px}.card a{min-height:44px;display:inline-flex;align-items:center}.navlinks{gap:16px}.navlinks a{font-size:.88rem}@media(max-width:1100px){.navlinks{gap:10px}.brand{font-size:1.3rem}}@media(min-width:851px) and (max-width:980px){.navlinks a{font-size:.8rem}}@media(max-width:850px){.navlinks a{font-size:1rem}}
+
+/* Test-branch premium upgrade: layered blue-cyan branding and accessible navigation */
+:root{--cyan:#62e3ff;--line:#2a5076;--panel:#0b2545;--panel2:#11385d}
+body{background:radial-gradient(ellipse at 88% 3%,#0c648b88,transparent 39%),radial-gradient(ellipse at 6% 27%,#153c7988,transparent 38%),var(--bg)}
+.brand{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;letter-spacing:-.035em}
+.km-mark{display:inline-grid;place-items:center;width:43px;height:43px;border-radius:13px;background:linear-gradient(135deg,#087db8,#61eaff);color:#031b30!important;font-size:1rem;font-weight:950;letter-spacing:-.06em;box-shadow:0 5px 22px #16c8ed44}
+.nav-signin{border:1px solid #4389b2;border-radius:10px;padding-inline:14px!important;background:#123c62}
+.hero{position:relative}.hero h1{max-width:770px}.hero .lead{font-size:1.16rem}.visual{box-shadow:0 30px 100px #0008,0 0 50px #13bde91a}
+.primary{background:linear-gradient(120deg,#26b5e9,#78ecfa)}.primary:hover{background:linear-gradient(120deg,#57d4fa,#a0f5ff)}
+.card{transition:transform .18s ease,border-color .18s ease}.card:hover{transform:translateY(-3px);border-color:#53a7d5}
+.section h2{line-height:1.15}.section-intro{font-size:1.03rem}.strip{background:linear-gradient(120deg,#102c52,#0e4160)}
+@media(max-width:1100px) and (min-width:851px){.navlinks{gap:7px}.navlinks a{font-size:.78rem}.brand{font-size:1.12rem}.km-mark{width:36px;height:36px}}
+@media(max-width:850px){.navlinks{left:0;right:0;top:100%;border-radius:0 0 16px 16px}.navlinks a{width:100%}.nav-signin{text-align:center;justify-content:center}.hero{gap:26px}}
+@media(max-width:600px){.nav{min-height:68px}.brand{font-size:1.2rem}.km-mark{width:37px;height:37px}.hero h1{font-size:clamp(2.4rem,10vw,3.6rem)}.actions .btn{width:100%}.visual{border-radius:18px}.mini div{padding:13px}.card{min-height:unset;padding:22px}.strip{padding:22px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="header"><nav class="wrap nav" aria-label="Main navigation"><a class="brand" href="/">Kavis<span>Mart</span></a><button id="menu" class="menu" aria-controls="links" aria-expanded="false" aria-label="Open navigation menu">☰ Menu</button><div id="links" class="navlinks" aria-label="Site sections"><a href="#apps">Applications</a><a href="#products">Digital Product Factory</a><a href="#marketplace">Marketplace</a><a href="#pricing">Pricing</a><a href="#docs">Documentation</a><a href="#support">Support</a><a href="https://studio.kavismart.com/account.html">Sign In</a></div></nav></header>
-<main id="main"><section class="wrap hero"><div><div class="eyebrow">Digital creation platform</div><h1>Create smarter.<br><em>Launch faster.</em></h1><p class="lead">Practical tools for creators, authors and online sellers to build digital products, manage ideas and move from concept to launch.</p><div class="actions"><a class="btn primary" href="https://studio.kavismart.com/">Open Creator Studio</a><a class="btn secondary" href="#apps">Explore tools</a></div></div><div class="visual" aria-label="Illustrative KavisMart workspace overview"><div class="visual-top"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><h2>Creator workspace</h2><p>One starting point for your next digital product.</p><div class="mini"><div><strong>01</strong>Plan your idea</div><div><strong>02</strong>Create assets</div><div><strong>03</strong>Organize work</div><div><strong>04</strong>Prepare launch</div></div></div></section>
+<header class="header"><nav class="wrap nav" aria-label="Main navigation"><a class="brand" href="/" aria-label="KavisMart home"><span class="km-mark" aria-hidden="true">KM</span> Kavis<span>Mart</span></a><button id="menu" class="menu" aria-controls="links" aria-expanded="false" aria-label="Open navigation menu">☰ Menu</button><div id="links" class="navlinks" aria-label="Site sections"><a href="#apps">Apps</a><a href="#products">Digital Product Factory</a><a href="#marketplace">Marketplace</a><a href="#pricing">Pricing</a><a href="#docs">Documentation</a><a href="#support">Support</a><a class="nav-signin" href="https://studio.kavismart.com/account.html">Sign In</a></div></nav></header>
+<main id="main"><section class="wrap hero"><div><div class="eyebrow">KavisMart · Build. Automate. Launch.</div><h1>Build your next big idea.<br><em>Automate. Launch. Grow.</em></h1><p class="lead">Practical tools for creators, authors and online sellers to build digital products, manage ideas and move from concept to launch.</p><div class="actions"><a class="btn primary" href="https://studio.kavismart.com/">Explore Creator Studio</a><a class="btn secondary" href="#apps">Explore tools</a></div></div><div class="visual" aria-label="Illustrative KavisMart workspace overview"><div class="visual-top"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><h2>Creator workspace</h2><p>One starting point for your next digital product.</p><div class="mini"><div><strong>01</strong>Plan your idea</div><div><strong>02</strong>Create assets</div><div><strong>03</strong>Organize work</div><div><strong>04</strong>Prepare launch</div></div></div></section>
 <section id="apps" class="section wrap" aria-labelledby="apps-title">
 <div class="eyebrow">Application directory</div><h2 id="apps-title">Create, organize and launch</h2>
 <p class="section-intro">Explore the Creator Studio source workspace and its digital-product workflows. Live access depends on the deployed service and your account.</p>
@@ -38,14 +53,14 @@
 <div class="strip"><div><h3>Digital Product Factory workflows</h3><p>Start in Creator Studio. Confirm the available tools and export capabilities within your account before relying on them for publication.</p></div><a class="btn primary" href="https://studio.kavismart.com/">Open Studio</a></div>
 </section>
 <section id="marketplace" class="section wrap" aria-labelledby="market-title">
-<div class="eyebrow">Marketplace</div><h2 id="market-title">Browse only confirmed offerings</h2>
+<div class="eyebrow">Creator marketplace</div><h2 id="market-title">Tools for every stage of creation</h2>
 <p class="section-intro">The public marketplace catalog and checkout have not been independently verified. To avoid displaying unavailable products, this page does not show purchase cards or invented product listings.</p>
 <div class="grid">
 <article class="card"><div class="symbol" aria-hidden="true">✓</div><h3>Creator tools</h3><p>The existing Creator Studio source includes creator and campaign workflows. Verify live availability on the linked application.</p><a href="https://studio.kavismart.com/">View workspace</a></article>
 <article class="card"><div class="symbol" aria-hidden="true">?</div><h3>Product catalog</h3><p>Marketplace listings will appear here only after the live catalog, product pages and fulfillment are verified.</p><a href="#support">Ask about availability</a></article>
 </div></section>
 <section id="pricing" class="section wrap" aria-labelledby="pricing-title">
-<div class="eyebrow">Plans & pricing</div><h2 id="pricing-title">Check current access before purchasing</h2>
+<div class="eyebrow">Simple, transparent access</div><h2 id="pricing-title">Explore first. Upgrade when ready.</h2>
 <p class="section-intro">Plan prices, subscription entitlements and payment processing have not been verified. No paid checkout is enabled from this homepage.</p>
 <div class="strip"><div><h3>Explore available features</h3><p>Use the Studio account page to review sign-in access. Published prices will be added only after billing is tested.</p></div><a class="btn secondary" href="https://studio.kavismart.com/account.html">Studio account</a></div>
 </section>
