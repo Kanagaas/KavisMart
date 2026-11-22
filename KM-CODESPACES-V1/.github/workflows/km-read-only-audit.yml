@@ -1,0 +1,19 @@
+name: KavisMart Read-only Audit
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - km-codespaces-automation-v1
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read-only repository checks
+        run: |
+          git status --short --branch
+          find . -type f -not -path './.git/*' -not -path './node_modules/*' | head -300
+          grep -RInE 'TODO|FIXME|eval\(|innerHTML|document\.write\(' --include='*.js' --include='*.html' --exclude-dir=.git --exclude-dir=node_modules . || true
