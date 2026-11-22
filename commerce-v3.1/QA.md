@@ -1,0 +1,12 @@
+# V3.1 QA checklist
+- [ ] Staging deployment only
+- [ ] Supabase auth signup/sign-in/sign-out verified
+- [ ] Published catalog visibility checked anonymously
+- [ ] Creator product inserts constrained by owner RLS
+- [ ] Orders and entitlements owner-only reads
+- [ ] Order items access scoped through parent order
+- [ ] Affiliate referral rows restricted to affiliate owner
+- [ ] Browser writes to order/payment/entitlement tables blocked
+- [ ] No service-role or provider secret in browser source
+- [ ] Existing main homepage, Studio and Marketplace untouched
+- [ ] Checkout remains disabled until verified webhook, idempotency and secure delivery
