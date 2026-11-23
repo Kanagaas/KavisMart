@@ -10,7 +10,7 @@
 <section class="card"><h3>AI assistant</h3><div class="row"><button class="btn" id="summary">Summarize PDF</button></div><textarea id="question" placeholder="Ask a question about the extracted document…"></textarea><button class="btn" id="ask">Ask PDF</button><h4>Result</h4><div class="result" id="result"></div><div class="actions"><button class="btn secondary" id="copy">Copy result</button></div></section></div>
 <div class="card"><h3>Saved projects</h3><div id="projects" class="muted">Sign in to save and load projects.</div></div>
 <footer class="muted small">KavisMart Platform milestone • PDF Studio V1 • AI usage consumes credits.</footer></div>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs" type="module"></script>
+<script src="/supabase-config.js"></script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const cfg=window.KAVISMART_SUPABASE||{};
