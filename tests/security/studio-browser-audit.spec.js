@@ -69,3 +69,22 @@ test('Malicious backup import remains inert when restored', async ({ page }) => 
   expect(await page.evaluate(() => window.__backupXss)).toBe(0);
   expect(await page.locator('img[onerror],svg[onload]').count()).toBe(0);
 });
+
+test('URL injection audit rejects dangerous URL schemes in rendered href/src attributes', async ({ page }) => {
+  await page.goto('/');
+  const dangerous = await page.locator('[href],[src]').evaluateAll(nodes => nodes.flatMap(el =>
+    Array.from(el.attributes).filter(a => ['href','src'].includes(a.name.toLowerCase()))
+      .filter(a => /^\\s*(javascript:|data:text\\/html)/i.test(a.value))
+      .map(a => ({ tag: el.tagName, attribute: a.name, value: a.value }))
+  ));
+  expect(dangerous, JSON.stringify(dangerous)).toEqual([]);
+  const probes = ['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>', 'https://example.invalid'];
+  const result = await page.evaluate(items => items.map(value => {
+    const a = document.createElement('a');
+    a.setAttribute('href', value);
+    return { input:value, normalized:a.href, protocol:new URL(a.href,location.href).protocol };
+  }), probes);
+  expect(result[0].protocol).toBe('javascript:');
+  expect(result[1].protocol).toBe('data:');
+  expect(result[2].protocol).toBe('https:');
+});
