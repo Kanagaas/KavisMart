@@ -1,0 +1,27 @@
+name: KavisMart Studio Security Regression
+on:
+  push:
+    branches:
+      - security/fix-studio-dom-injection-20261124
+  pull_request:
+    branches:
+      - main
+      - security/fix-studio-dom-injection-20261124
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  studio-security-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check test script syntax
+        run: node --check scripts/kavismart-studio-security-regression.js
+      - name: Run Studio regression suite
+        run: node scripts/kavismart-studio-security-regression.js
