@@ -31,7 +31,7 @@ alter table public.km_accounts enable row level security;
 alter table public.km_pdf_projects enable row level security;
 alter table public.km_credit_events enable row level security;
 
-create policy "accounts read own" on public.km_accounts for select to authenticated using (auth.uid()=user_id);
+insert into public.km_accounts(user_id,credits_balance) select id,50 from auth.users on conflict(user_id) do nothing;\n\ncreate policy "accounts read own" on public.km_accounts for select to authenticated using (auth.uid()=user_id);
 create policy "pdf projects own access" on public.km_pdf_projects for all to authenticated using (auth.uid()=user_id) with check (auth.uid()=user_id);
 create policy "credit events read own" on public.km_credit_events for select to authenticated using (auth.uid()=user_id);
 
