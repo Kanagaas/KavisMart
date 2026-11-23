@@ -1,0 +1,30 @@
+name: Studio Security Audit V2 Gate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/studio/**'
+      - 'scripts/**'
+      - 'tests/security/**'
+      - 'playwright.config.js'
+      - 'package.json'
+      - '.github/workflows/**'
+  push:
+    branches: [security/studio-audit-v2-20261124]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node --check scripts/kavismart-studio-security-regression.js
+      - run: node scripts/kavismart-studio-security-regression.js
+      - run: npm run test:security:browser
