@@ -1,0 +1,6 @@
+{
+  "name": "kavismart-studio-security-audit",
+  "private": true,
+  "scripts": { "test:security:browser": "playwright test" },
+  "devDependencies": { "@playwright/test": "^1.56.1" }
+}
