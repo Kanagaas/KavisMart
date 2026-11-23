@@ -51,3 +51,21 @@ test('CSP policy is documented/analyzable and unsafe inline execution is flagged
   expect(policy).not.toMatch(/unsafe-eval/i);
   expect(policy).not.toMatch(/unsafe-inline/i);
 });
+
+test('Malicious backup import remains inert when restored', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => { window.__backupXss = 0; });
+  page.on('dialog', dialog => dialog.accept());
+  const payload = '<img src=x onerror="window.__backupXss=99"><svg onload="window.__backupXss=100">';
+  const backup = {
+    products: [{ id: 'audit-xss', name: payload, type: 'ebook', buyer: '', price: 0, content: payload, created: '', status: 'Draft' }],
+    campaigns: [], settings: { name: 'Audit', tagline: payload }
+  };
+  await page.locator('#backupImport').setInputFiles({
+    name: 'malicious-backup.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup))
+  });
+  await expect(page.locator('#toast')).toContainText(/Backup restored|Restore failed/i);
+  expect(await page.evaluate(() => window.__backupXss)).toBe(0);
+  expect(await page.locator('img[onerror],svg[onload]').count()).toBe(0);
+});
