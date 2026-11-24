@@ -1,0 +1,17 @@
+/* KavisMart Website Upgrade V2 — progressive enhancements */
+:root{--km-accent:#58d7f0;--km-accent2:#a0f0ff;--km-glow:0 18px 60px rgba(32,180,226,.13)}
+body{background-image:radial-gradient(ellipse at 10% 0%,rgba(27,116,166,.22),transparent 38%),radial-gradient(ellipse at 90% 12%,rgba(35,90,145,.18),transparent 35%),linear-gradient(180deg,#061426,#07172a 55%,#061426)}
+.header{background:rgba(5,17,33,.92);backdrop-filter:blur(16px)}
+.brand-mark{box-shadow:var(--km-glow)}
+.hero{padding-top:clamp(55px,8vw,105px)}
+.hero h1 em{background:linear-gradient(100deg,var(--cyan),#b1f4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.visual,.card,.strip{box-shadow:0 12px 40px rgba(0,0,0,.16);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.card:hover,.visual:hover{transform:translateY(-3px);border-color:#4b9ac2;box-shadow:var(--km-glow)}
+.btn{cursor:pointer}.primary{box-shadow:0 8px 28px rgba(49,197,230,.18)}
+.section{padding-block:clamp(45px,7vw,80px)}
+.section-intro{line-height:1.75}
+.card{min-height:230px}
+.card a{gap:6px}
+footer a{text-underline-offset:4px}
+@media(max-width:850px){.hero{gap:25px}.visual{padding:clamp(16px,4vw,24px)}.navlinks.open{border-radius:0 0 16px 16px}}
+@media(prefers-reduced-motion:reduce){.card,.visual,.btn{transition:none!important}.card:hover,.visual:hover,.btn:hover{transform:none}}

@@ -1,9 +1,9 @@
 name: KavisMart Smoke Checks
 on:
   push:
-    branches: [main, production-audit-upgrade]
+    branches: [main, production-audit-upgrade, website-upgrade-v2]
   pull_request:
-    branches: [main]
+    branches: [main, website-upgrade-v2]
   workflow_dispatch:
 jobs:
   smoke:
@@ -16,3 +16,5 @@ jobs:
           node-version: '20'
       - name: Validate expected project structure and configuration
         run: node scripts/kavismart-smoke-check.js
+      - name: Validate website upgrade assets and links
+        run: node scripts/website-upgrade-v2-check.js
