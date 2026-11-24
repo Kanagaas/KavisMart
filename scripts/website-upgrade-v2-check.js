@@ -11,11 +11,13 @@ const checks=[
  ['headers', '_headers'],
  ['Studio entry', 'apps/studio/index.html'],
  ['Marketplace entry', 'apps/market/index.html'],
+ ['dashboard hardening stylesheet', 'assets/dashboard-upgrade-v2.css'],
  ['smoke test', 'scripts/kavismart-smoke-check.js']
 ];
 let fail=0;
 for(const [label,file] of checks){const ok=fs.existsSync(path.join(process.cwd(),file));console.log((ok?'PASS':'FAIL')+' '+label+' ('+file+')');if(!ok)fail++;}
 const html=fs.existsSync('index.html')?fs.readFileSync('index.html','utf8'):'';
+for(const [label,file] of [['Studio hardening linked','apps/studio/index.html'],['Marketplace hardening linked','apps/market/index.html']]){const source=fs.existsSync(file)?fs.readFileSync(file,'utf8'):'';const ok=/dashboard-upgrade-v2\.css/.test(source);console.log((ok?'PASS':'FAIL')+' '+label);if(!ok)fail++;}
 for(const [label,pattern] of [
  ['upgrade stylesheet linked',/website-upgrade-v2\.css/],
  ['upgrade script linked',/website-upgrade-v2\.js/],
