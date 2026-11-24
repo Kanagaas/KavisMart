@@ -1,0 +1,11 @@
+{
+  "name": "KavisMart Creator Studio",
+  "short_name": "KM Studio",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#041f18",
+  "theme_color": "#041f18",
+  "description": "KavisMart Creator Commerce Studio",
+  "icons": []
+}
