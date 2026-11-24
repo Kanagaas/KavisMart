@@ -12,7 +12,7 @@ alter table public.projects alter column app_key set not null;
 create index if not exists projects_user_app_updated_idx on public.projects(user_id, app_key, updated_at desc);
 alter table public.projects enable row level security;
 alter table public.projects force row level security;
-drop policy if exists "km_projects_select_own" on public.projects;
+drop policy if exists "Users can view own projects" on public.projects;\ndrop policy if exists "Users can insert own projects" on public.projects;\ndrop policy if exists "Users can update own projects" on public.projects;\ndrop policy if exists "Users can delete own projects" on public.projects;\ndrop policy if exists "projects_select_own" on public.projects;\ndrop policy if exists "projects_insert_own" on public.projects;\ndrop policy if exists "projects_update_own" on public.projects;\ndrop policy if exists "projects_delete_own" on public.projects;\ndrop policy if exists "km_projects_select_own" on public.projects;
 drop policy if exists "km_projects_insert_own" on public.projects;
 drop policy if exists "km_projects_update_own" on public.projects;
 drop policy if exists "km_projects_delete_own" on public.projects;
