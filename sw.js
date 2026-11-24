@@ -1,14 +1,17 @@
-const CACHE='km-cloud-sync-v1';
+/* KavisMart PWA service worker — resilient cache/update behavior */
+const CACHE='km-cloud-sync-v2';
 const ASSETS=['/','/index.html','/marketplace.html','/studio.html','/manifest.webmanifest','/account.html','/supabase-config.js'];
 
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
-    await cache.addAll(ASSETS);
+    // Pre-cache individually: a missing optional page must not prevent SW installation.
+    await Promise.all(ASSETS.map(async path=>{
+      try{const response=await fetch(path,{cache:'no-store'});if(response.ok)await cache.put(path,response);}catch(_){}
+    }));
     await self.skipWaiting();
   })());
 });
-
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{
     const keys=await caches.keys();
@@ -16,42 +19,34 @@ self.addEventListener('activate',event=>{
     await self.clients.claim();
   })());
 });
-
 self.addEventListener('fetch',event=>{
   const request=event.request;
-  if(request.method!=='GET') return;
+  if(request.method!=='GET')return;
   const url=new URL(request.url);
-  if(url.origin!==self.location.origin) return;
-
-  // Always check the network first for HTML navigations so deployments are not hidden by stale cache.
+  if(url.origin!==self.location.origin)return;
   if(request.mode==='navigate'){
     event.respondWith((async()=>{
       try{
         const response=await fetch(request,{cache:'no-store'});
-        if(response.ok){
-          const cache=await caches.open(CACHE);
-          await cache.put(request,response.clone());
-        }
+        if(response.ok){const cache=await caches.open(CACHE);await cache.put(request,response.clone());}
         return response;
-      }catch(error){
+      }catch(_){
         const cache=await caches.open(CACHE);
+        const exact=await cache.match(request);
+        if(exact)return exact;
         const path=url.pathname;
         const fallback=path==='/studio.html'?'/studio.html':path==='/marketplace.html'?'/marketplace.html':'/index.html';
-        return (await cache.match(request))||(await cache.match(fallback))||(await cache.match('/index.html'));
+        return (await cache.match(fallback))||(await cache.match('/'))||new Response('You are offline. This page is not available in the offline cache.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
       }
     })());
     return;
   }
-
-  // Cache only successful same-origin static responses; never store 404/500 pages.
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
     try{
       const response=await fetch(request);
-      if(response.ok&&response.type!=='opaque') await cache.put(request,response.clone());
+      if(response.ok&&response.type!=='opaque')await cache.put(request,response.clone());
       return response;
-    }catch(error){
-      return (await cache.match(request))||Response.error();
-    }
+    }catch(_){return (await cache.match(request))||Response.error();}
   })());
 });
