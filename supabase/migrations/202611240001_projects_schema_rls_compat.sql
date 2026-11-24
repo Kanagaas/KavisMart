@@ -5,8 +5,14 @@ alter table public.projects add column if not exists title text;
 alter table public.projects add column if not exists app_key text;
 alter table public.projects add column if not exists content jsonb not null default '{}'::jsonb;
 alter table public.projects add column if not exists updated_at timestamptz not null default now();
--- Preserve existing Backend V1 "name" values while making helper-required fields available.
-update public.projects set title = coalesce(nullif(title,''), nullif(name,''), 'Untitled project') where title is null or title='';
+-- Compatibility backfill safely supports name-only and title-based schemas.
+do $$ begin
+ if exists(select 1 from information_schema.columns where table_schema='public' and table_name='projects' and column_name='name') then
+  execute 'update public.projects set title = coalesce(nullif(title, ''''), nullif(name, ''''), ''Untitled project'') where title is null or title = ''''';
+ else
+  update public.projects set title = coalesce(nullif(title,''),'Untitled project') where title is null or title='';
+ end if;
+end $$;
 update public.projects set app_key = coalesce(nullif(app_key,''),'studio') where app_key is null or app_key='';
 alter table public.projects alter column title set default 'Untitled project';
 alter table public.projects alter column app_key set default 'studio';
