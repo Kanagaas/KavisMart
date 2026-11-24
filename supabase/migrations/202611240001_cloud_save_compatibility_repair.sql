@@ -3,7 +3,7 @@
 begin;
 alter table public.projects add column if not exists title text;
 alter table public.projects add column if not exists app_key text;
-update public.projects set title = 'Untitled project' where title is null or btrim(title) = '';
+do $ begin\n  if exists (select 1 from information_schema.columns where table_schema='public' and table_name='projects' and column_name='name') then\n    execute 'update public.projects set title = coalesce(nullif(btrim(title), ''''), nullif(btrim(name), ''''), ''Untitled project'') where title is null or btrim(title) = ''''';';\n  else\n    update public.projects set title = 'Untitled project' where title is null or btrim(title) = '';\n  end if;\nend $;
 update public.projects set app_key = 'studio' where app_key is null or btrim(app_key) = '';
 alter table public.projects alter column title set default 'Untitled project';
 alter table public.projects alter column app_key set default 'studio';
