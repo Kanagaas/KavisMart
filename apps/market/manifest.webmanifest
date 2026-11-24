@@ -1,0 +1,11 @@
+{
+  "name": "KavisMart Marketplace",
+  "short_name": "KavisMart",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#041f18",
+  "theme_color": "#041f18",
+  "description": "KavisMart Creator Commerce Marketplace",
+  "icons": []
+}
