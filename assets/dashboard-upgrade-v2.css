@@ -1,0 +1,10 @@
+/* KavisMart dashboard UI hardening V2 */
+:root{--km-focus:#59d8f3}
+*:focus-visible{outline:2px solid var(--km-focus)!important;outline-offset:3px}
+button,a,input,select,textarea{transition:color .15s ease,border-color .15s ease,background .15s ease,transform .15s ease}
+button:hover:not(:disabled){filter:brightness(1.08)}
+button:disabled{opacity:.6;cursor:not-allowed}
+input,textarea,select{max-width:100%}
+img{max-width:100%}
+@media(max-width:700px){.content{padding-inline:clamp(12px,4vw,20px)}.card{padding:clamp(13px,4vw,18px)}.formgrid{grid-template-columns:minmax(0,1fr)}.tablewrap{overscroll-behavior-x:contain}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
