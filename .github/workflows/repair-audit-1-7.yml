@@ -1,0 +1,27 @@
+name: KavisMart audit repair 1-7 smoke checks
+on:
+  push:
+    branches:
+      - repair/audit-findings-1-7-20261124
+  pull_request:
+    branches:
+      - main
+      - repair/audit-findings-1-7-20261124
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  repository-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check smoke script syntax
+        run: node --check scripts/kavismart-repair-1-7-smoke.js
+      - name: Run repository smoke checks
+        run: node scripts/kavismart-repair-1-7-smoke.js
