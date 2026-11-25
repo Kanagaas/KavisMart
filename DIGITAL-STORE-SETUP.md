@@ -9,11 +9,11 @@
 
 ## Product files to upload to private R2 bucket
 Create a private R2 bucket, bind it to the Pages project as `PRODUCTS_BUCKET`, then upload:
-- `v2/KavisMart_Advanced_V2_Complete_SaaS_Development_Handbook.pdf`
+- `v2/KavisMart_V2_Advanced_Professional.zip` (handbook + workbook)
 - `v3/KavisMart_Advanced_V3_Developer_Edition_A4.pdf`
 - `bundle/KavisMart_V2_V3_Digital_Bundle.zip`
 
-The V2 product includes its implementation workbook in the offer; either include the workbook in the V2 object as a ZIP instead, or amend the product file mapping before enabling V2 sales. The current V2 mapping is a single PDF and therefore must be updated to a ZIP containing both the handbook and workbook before live launch. Do not enable checkout until the object keys exist and have been tested.
+The V2 object is a ZIP containing the handbook and workbook. Do not enable checkout until all object keys exist and have been tested.
 
 ## Supabase
 1. Back up the project.
