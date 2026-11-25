@@ -17,3 +17,11 @@ GitHub Actions runs static smoke checks on pushes and pull requests. This is not
 
 ## Deploy
 See `SUBDOMAIN-DEPLOYMENT.md`. Preview each output directory before attaching custom domains. Preserve the root site.
+
+## Digital product store
+- `/products.html`: V2/V3 digital product storefront.
+- `functions/`: Cloudflare Pages Functions for Stripe Checkout, signed webhook handling and private R2 downloads.
+- `supabase/migrations/202611250001_digital_orders.sql`: paid order ledger.
+- `DIGITAL-STORE-SETUP.md`: required secrets, R2 objects and test-mode release gates.
+
+Payment and download routes remain disabled until provider secrets, database migration, R2 assets and end-to-end tests are configured.
