@@ -1,59 +1,48 @@
-# KavisMart Digital Store — launch configuration
+# KavisMart Store V4 — preview and release checklist
 
-## What this release adds
-- `/products.html`: V2, V3 and bundle sales page.
-- `POST /api/checkout`: creates Stripe-hosted one-time Checkout Sessions from server-side allowlisted Stripe Price IDs.
-- `POST /api/stripe-webhook`: verifies Stripe signatures, records paid orders in Supabase and sends a private delivery link using Resend.
-- `GET /download?token=...`: validates a signed, time-limited token and streams the purchased object from a private R2 bucket.
-- `/order-success.html`: neutral confirmation page; it does not grant access by redirect alone.
+## Preview scope
+V4 refreshes only the digital storefront presentation and its checkout/delivery reliability. It retains the V2, V3 and V2+V3 bundle IDs, current USD price points, existing Stripe checkout endpoint, Supabase order ledger, Resend delivery and private R2 object keys. No production domain, main branch, DNS, secrets, or live database are changed by this branch.
 
-## Product files to upload to private R2 bucket
-Create a private R2 bucket, bind it to the Pages project as `PRODUCTS_BUCKET`, then upload:
-- `v2/KavisMart_V2_Advanced_Professional.zip` (handbook + workbook)
+## Preview branch
+- Branch: `store-v4-complete-preview`
+- Base: `launch/digital-products-v1` (the existing digital-store implementation)
+- Expected preview path: `/products.html`
+- Cloudflare Pages should create a branch preview if the connected project is configured for preview deployments. The preview URL is assigned by Cloudflare; do not assume a URL until the deployment completes.
+
+## Existing products retained
+- V2: $7.99 one-time — handbook + workbook ZIP
+- V3: $14.99 one-time — developer edition PDF
+- V2 + V3 bundle: $24.99 one-time — consolidated ZIP
+
+The product objects must remain in the private R2 bucket under the existing object keys:
+- `v2/KavisMart_V2_Advanced_Professional.zip`
 - `v3/KavisMart_Advanced_V3_Developer_Edition_A4.pdf`
 - `bundle/KavisMart_V2_V3_Digital_Bundle.zip`
 
-The V2 object is a ZIP containing the handbook and workbook. Do not enable checkout until all object keys exist and have been tested.
+## Preview verification
+1. Confirm the Cloudflare preview build succeeds and `/products.html`, `/store-v4.css`, and `/store-v4.js` load.
+2. Check responsive layout at mobile and desktop widths, keyboard focus, navigation anchors, comparison table, FAQ and all three product cards.
+3. Keep Stripe test-mode keys and test Price IDs in Preview environment only. Never copy production secrets into Preview.
+4. Use a separate test Supabase project if possible. Apply the migration there and confirm RLS is enabled and anon/authenticated privileges are revoked.
+5. Confirm the private R2 binding and all three preview/test product objects exist.
+6. Test successful payment, failed/cancelled payment, duplicate webhook delivery, invalid signature, missing buyer email, email delivery failure/retry, invalid token, expired token, unpaid session and missing object.
+7. Verify a successful test payment creates one order and delivers one email; a duplicate event must not create a second order or duplicate delivery.
+8. Verify a download is unavailable before the verified paid webhook and after expiry.
 
-## Supabase
-1. Back up the project.
-2. Run `supabase/migrations/202611250001_digital_orders.sql` in the correct Supabase project.
-3. Keep RLS enabled. Do not add anon/authenticated read policies for `digital_orders`.
-4. Use the service-role key only as a Cloudflare Pages secret; never put it in GitHub/browser code.
+## Backend hardening in V4
+- Webhook delivery uses a database claim timestamp to avoid concurrent duplicate emails. A failed Resend call releases the claim for retry.
+- Download tokens are checked against a paid order and database expiry before reading from the private R2 bucket.
+- Service-role credentials remain server-only.
 
-## Cloudflare Pages settings
-Add Functions binding:
-- R2 bucket binding: variable name `PRODUCTS_BUCKET`, select your private bucket.
+## Production release gates — not completed by this PR
+- [ ] Preview build and browser checks pass.
+- [ ] Supabase migration applied and reviewed in the intended project; backup/restore plan confirmed.
+- [ ] RLS and service-role-only access verified.
+- [ ] Preview-only Stripe test checkout and webhook tests pass.
+- [ ] All three private R2 objects verified by checksum/content inspection.
+- [ ] Resend sender and retry behavior verified.
+- [ ] Refund/terms, tax treatment and seller eligibility reviewed for the selling entity and customer markets.
+- [ ] Production secrets independently confirmed; no test secrets in production or vice versa.
+- [ ] Explicit approval to merge and separately deploy production.
 
-Add encrypted environment variables/secrets for Production (and Preview separately if testing there):
-- `SITE_URL` = `https://kavismart.com`
-- `STRIPE_SECRET_KEY` = Stripe restricted/secret API key for this store
-- `STRIPE_WEBHOOK_SECRET` = signing secret for the endpoint `https://kavismart.com/api/stripe-webhook`
-- `STRIPE_PRICE_V2` = Stripe Price ID for the one-time V2 product
-- `STRIPE_PRICE_V3` = Stripe Price ID for the one-time V3 product
-- `STRIPE_PRICE_BUNDLE` = Stripe Price ID for the one-time bundle
-- `SUPABASE_URL` = existing Supabase project URL
-- `SUPABASE_SERVICE_ROLE_KEY` = service-role secret (server-side only)
-- `DOWNLOAD_TOKEN_SECRET` = random secret with at least 32 bytes of entropy
-- `RESEND_API_KEY` = Resend API key
-- `RESEND_FROM` = verified sender, e.g. `KavisMart <orders@kavismart.com>`
-
-## Stripe configuration
-Create three one-time prices in USD: 7.99, 14.99 and 24.99. Copy their Price IDs into the matching Cloudflare variables. Register a webhook endpoint at `https://kavismart.com/api/stripe-webhook` and subscribe to:
-- `checkout.session.completed`
-- `checkout.session.async_payment_succeeded`
-
-Use Stripe test mode first. Complete successful payment, declined payment, cancelled checkout, duplicate webhook delivery and refund/support checks. Then switch all variables and webhook to live mode. Never test live with a real charge unless you intend to purchase.
-
-## Critical release gates
-- [ ] Confirm the V2 download object is a ZIP containing both V2 handbook and workbook; update `functions/download.js` to point at it.
-- [ ] Upload all three private product objects to R2.
-- [ ] Apply the Supabase migration.
-- [ ] Configure all Cloudflare secrets and the R2 binding.
-- [ ] Create Stripe products/prices and configure webhook.
-- [ ] Confirm Resend sender is verified and delivery works.
-- [ ] Run end-to-end test payments in Stripe test mode and verify the file is not downloadable before a paid webhook.
-- [ ] Test expired/invalid token, unknown order and missing R2 object.
-- [ ] Review refund policy, terms, tax treatment and seller eligibility before live sales.
-
-The repository change is a deployment scaffold, not proof that production payments or delivery are active. Do not announce live checkout until every gate passes.
+This branch is a preview implementation, not evidence that live payments or delivery are active. Do not merge or announce production checkout until all release gates pass.
