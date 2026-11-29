@@ -82,3 +82,14 @@ Grant inspection surfaced broad table privileges for anon/authenticated on sever
 - Backup: `backup/pre-replacement-2026-11-30`
 - Audit: `audit/site-frontend-2026-11-30`
 - Base: `main` at `43fb88d46b6aec3020e03c4a7f4f96466e8e6c81`
+
+
+## Follow-up implementation work (2026-11-30)
+- Added CI push trigger for `audit/site-frontend-2026-11-30`; pull requests to `main` continue to trigger the smoke workflow.
+- Extended static smoke checks for required root/subdomain files, local HTML links, browser config secret patterns, JavaScript syntax, allowlisted server-side Stripe price bindings, webhook signature/paid-status checks, and signed/expiring private downloads.
+- Opened draft PR #30 against `main`: https://github.com/Kanagaas/KavisMart/pull/30
+- GitHub Actions run/status could not be confirmed through the available repository connector (no run/status records returned). Treat checks as pending, not passed.
+- Cloudflare Pages preview was not created: no Cloudflare Pages connector or verified Pages project/build settings were available. Do not infer that a GitHub branch automatically creates a Pages preview.
+- Supabase production security findings were rechecked with advisors and table metadata. No production SQL, Auth settings, data, keys, or Edge Functions were changed. Do not apply blanket GRANT/REVOKE or RLS policy changes without mapping every frontend request and testing with separate anon/user JWTs. The `consume_credits` SECURITY DEFINER RPC appears intentionally authenticated and owner-scoped in the repository migration; review it specifically rather than disabling it blindly.
+- Stripe/Resend/R2 code received static inspection only. No live test-mode checkout, webhook replay, email retry, or private-object download was executed.
+- Browser QA and production deployment remain pending. The draft PR is intentionally not merged.
