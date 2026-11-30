@@ -7,11 +7,25 @@ const checks = [
   'apps/studio/index.html','apps/studio/account.html',
   'apps/market/index.html','apps/market/account.html',
   'AUTOMATION/COMMAND_CENTER.md','PRODUCTION-AUDIT.md',
-  'products.html','store-v4.css','store-v4.js','order-success.html','terms.html','refund-policy.html',
+  'products.html','store-v4.css','store-v4.js','order-success.html','terms.html','privacy.html','refund-policy.html',
   'functions/api/checkout.js','functions/api/stripe-webhook.js','functions/download.js',
   'supabase/migrations/202611250001_digital_orders.sql','DIGITAL-STORE-SETUP.md'
 ];
 let failures=0;
+const homepage=fs.existsSync('index.html')?fs.readFileSync('index.html','utf8'):'';
+for(const [label,ok] of [
+  ['homepage has responsive viewport',/name="viewport"/i.test(homepage)],
+  ['homepage has canonical URL',/rel="canonical"[^>]*https:\/\/kavismart\.com\//i.test(homepage)],
+  ['homepage links privacy policy',/href="\/privacy\.html"/i.test(homepage)],
+  ['homepage links terms',/href="\/terms\.html"/i.test(homepage)],
+  ['homepage has accessible navigation controls',/aria-expanded="false"/i.test(homepage)&&/aria-controls="links"/i.test(homepage)]
+]){console.log((ok?'PASS':'FAIL')+' '+label);if(!ok)failures++;}
+const privacy=fs.existsSync('privacy.html')?fs.readFileSync('privacy.html','utf8'):'';
+for(const [label,ok] of [
+  ['privacy page has title',/<title>Privacy Policy \| KavisMart<\/title>/i.test(privacy)],
+  ['privacy page provides contact address',/admin@kavismart\.com/i.test(privacy)],
+  ['privacy page links back to homepage',/href="\/">/i.test(privacy)]
+]){console.log((ok?'PASS':'FAIL')+' '+label);if(!ok)failures++;}
 for(const item of checks){const exists=fs.existsSync(path.resolve(process.cwd(),item));console.log((exists?'PASS':'FAIL')+' '+item);if(!exists)failures++;}
 const config=fs.existsSync('supabase-config.js')?fs.readFileSync('supabase-config.js','utf8'):'';
 if(config){const suspicious=/service[_-]?role|secret[_-]?key|sk-[A-Za-z0-9]{20,}/i.test(config);console.log((suspicious?'FAIL':'PASS')+' browser configuration secret-pattern scan');if(suspicious)failures++;console.log((/url:\s*"https:\/\//.test(config)?'PASS':'WARN')+' Supabase URL configured');console.log((/anonKey:\s*"sb_publishable_|anonKey:\s*"eyJ/.test(config)?'PASS':'WARN')+' publishable/anon key pattern');}
