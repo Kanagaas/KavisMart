@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const checks = [
-  'index.html','supabase-config.js','SUBDOMAIN-DEPLOYMENT.md','SITE-REPAIR-AUDIT-2026-12-01.md',
+  'index.html','scripts/test-admin-api.mjs','supabase-config.js','SUBDOMAIN-DEPLOYMENT.md','SITE-REPAIR-AUDIT-2026-12-01.md',
   'apps/studio/index.html','apps/studio/account.html',
   'apps/market/index.html','apps/market/account.html',
   'AUTOMATION/COMMAND_CENTER.md','PRODUCTION-AUDIT.md',
@@ -86,5 +86,9 @@ for (const [label,pattern] of [
   console.log((ok?'PASS':'FAIL')+' security header: '+label);
   if(!ok) failures++;
 }
-console.log('\nStatic smoke check only: does not verify live Stripe, Resend, Supabase, R2, RLS or browser behavior.');
+const adminTest=spawnSync(process.execPath,['scripts/test-admin-api.mjs'],{encoding:'utf8'});
+console.log((adminTest.status===0?'PASS':'FAIL')+' admin API authorization integration tests');
+if(adminTest.stdout) console.log(adminTest.stdout.trim());
+if(adminTest.status!==0){console.error(adminTest.stderr||adminTest.stdout);failures++;}
+console.log('\nStatic and mocked endpoint checks only: does not verify live Stripe, Resend, Supabase, R2, RLS or browser behavior.');
 process.exitCode=failures?1:0;
