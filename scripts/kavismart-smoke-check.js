@@ -20,6 +20,15 @@ for(const [label,ok] of [
   ['homepage links terms',/href="\/terms\.html"/i.test(homepage)],
   ['homepage has accessible navigation controls',/aria-expanded="false"/i.test(homepage)&&/aria-controls="links"/i.test(homepage)]
 ]){console.log((ok?'PASS':'FAIL')+' '+label);if(!ok)failures++;}
+const responsive=fs.existsSync('responsive.css')?fs.readFileSync('responsive.css','utf8'):'';
+for(const [label,ok] of [
+  ['homepage loads responsive stylesheet',/href=\"\/responsive\.css\"/i.test(homepage)],
+  ['homepage provides keyboard skip link',/class=\"skip-link\"[^>]*href=\"#main-content\"/i.test(homepage)&&/id=\"main-content\"/i.test(homepage)],
+  ['responsive stylesheet has 480px breakpoint',/@media\s*\(max-width:\s*480px\)/i.test(responsive)],
+  ['responsive stylesheet has 360px breakpoint',/@media\s*\(max-width:\s*360px\)/i.test(responsive)],
+  ['responsive grid columns prevent min-content overflow',/minmax\(0,1fr\)/i.test(responsive)],
+  ['responsive controls retain touch-friendly target sizing',/\.btn\{min-height:48px\}/i.test(responsive)&&/\.filter\{min-height:44px\}/i.test(responsive)]
+]){console.log((ok?'PASS':'FAIL')+' '+label);if(!ok)failures++;}
 const privacy=fs.existsSync('privacy.html')?fs.readFileSync('privacy.html','utf8'):'';
 for(const [label,ok] of [
   ['privacy page has title',/<title>Privacy Policy \| KavisMart<\/title>/i.test(privacy)],
