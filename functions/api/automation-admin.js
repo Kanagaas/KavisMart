@@ -1,4 +1,4 @@
-const ALLOWED_ORIGINS = new Set(["https://automation.kavismart.com"]);
+const allowedOrigins = (env) => new Set(["https://automation.kavismart.com", env.ADMIN_ALLOWED_ORIGIN].filter(Boolean));
 const json = (body, status = 200, origin = "https://automation.kavismart.com") =>
   new Response(JSON.stringify(body), {
     status,
@@ -35,7 +35,7 @@ async function rest(env, table, query, method = "GET") {
 
 export async function onRequest({ request, env }) {
   const origin = request.headers.get("origin") || "";
-  if (!ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed." }, 403);
+  if (!allowedOrigins(env).has(origin)) return json({ error: "Origin not allowed." }, 403, origin || "https://automation.kavismart.com");
   if (request.method === "OPTIONS") return new Response(null, {
     status: 204,
     headers: {
