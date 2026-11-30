@@ -1,0 +1,51 @@
+/* KavisMart homepage responsive refinements — preserve existing navy/cyan design. */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:1000;padding:11px 15px;border-radius:10px;background:#55d9ef;color:#061321;font-weight:800;text-decoration:none}
+.skip-link:focus{top:12px}
+img,svg,video,iframe{max-width:100%}
+.grid,.statgrid,.quotegrid,.seo{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pricing{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card,.pricecard,.quote,.seo a,.stat{min-width:0}
+@media(max-width:850px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .grid,.quotegrid,.seo{grid-template-columns:minmax(0,1fr)}
+  .pricing{grid-template-columns:minmax(0,1fr)}
+  .statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){
+  .wrap{width:calc(100% - 32px)}
+  .nav{gap:10px}
+  .brand{gap:8px;min-width:0}
+  .brand strong{font-size:1.25rem}
+  .logo{width:40px;height:40px;flex:0 0 40px}
+  .menu{min-height:44px;padding:9px 11px;white-space:nowrap;flex:0 0 auto}
+  .hero{padding:48px 0 42px;gap:28px}
+  .hero h1{font-size:clamp(2.5rem,12vw,3.35rem);overflow-wrap:normal}
+  .lead{font-size:1rem}
+  .cta{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .cta .btn{width:100%;min-height:48px}
+  .heroart{padding:16px;min-width:0}
+  .topbar{gap:10px;flex-wrap:wrap}
+  .statgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .stat{padding:13px}
+  .stat b{font-size:1.1rem}
+  .section{padding:54px 0;scroll-margin-top:84px}
+  .card,.pricecard{padding:19px}
+  .pricebig{font-size:2.35rem}
+  .banner{padding:24px}
+  .foot{align-items:flex-start;flex-direction:column}
+  .footlinks{gap:12px}
+  .filter{min-height:44px}
+  .btn{min-height:48px}
+}
+@media(max-width:360px){
+  .wrap{width:calc(100% - 28px)}
+  .nav{gap:8px}
+  .brand strong{font-size:1.15rem}
+  .logo{width:36px;height:36px;flex-basis:36px}
+  .menu{padding:9px 10px;font-size:.9rem}
+  .hero h1{font-size:clamp(2.25rem,11vw,2.7rem)}
+  .statgrid{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+  .btn{transition:none}
+}
