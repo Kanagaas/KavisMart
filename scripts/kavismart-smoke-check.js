@@ -9,7 +9,7 @@ const checks = [
   'AUTOMATION/COMMAND_CENTER.md','PRODUCTION-AUDIT.md',
   'products.html','store-v4.css','store-v4.js','order-success.html','terms.html','privacy.html','refund-policy.html',
   'functions/api/checkout.js','functions/api/stripe-webhook.js','functions/api/automation-admin.js','functions/download.js',
-  'supabase/migrations/202611250001_digital_orders.sql','DIGITAL-STORE-SETUP.md'
+  'supabase/migrations/202611250001_digital_orders.sql','supabase/migrations/202612010001_consolidate_duplicate_owner_policies.sql','DIGITAL-STORE-SETUP.md'
 ];
 let failures=0;
 const homepage=fs.existsSync('index.html')?fs.readFileSync('index.html','utf8'):'';
@@ -46,6 +46,12 @@ for (const file of ['functions/api/checkout.js','functions/api/stripe-webhook.js
   if(!ok){console.error(result.stderr||result.stdout);failures++;}
 }
 
+const policyMigration = fs.existsSync('supabase/migrations/202612010001_consolidate_duplicate_owner_policies.sql') ? fs.readFileSync('supabase/migrations/202612010001_consolidate_duplicate_owner_policies.sql','utf8') : '';
+for (const name of ['Users can view own profile','Users can update own profile','projects_delete_own','projects_insert_own','projects_select_own','projects_update_own']) {
+  const ok = policyMigration.includes('drop policy if exists "' + name + '"');
+  console.log((ok?'PASS':'FAIL')+' duplicate owner policy removed: '+name);
+  if (!ok) failures++;
+}
 const adminApi = fs.existsSync('functions/api/automation-admin.js') ? fs.readFileSync('functions/api/automation-admin.js','utf8') : '';
 for (const [label,ok] of [
   ['admin API validates session through Supabase Auth',adminApi.includes('/auth/v1/user')],
