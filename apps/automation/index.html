@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08111f"><title>KavisMart Automation Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#101d30;--line:#263b55;--muted:#a9bbcf;--cyan:#62d9ed;--gold:#e9c779}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#15385a,transparent 38%),var(--bg);color:#edf6ff;font:15px/1.55 Inter,system-ui,Arial}.wrap{max-width:1180px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px}.brand{font-size:1.35rem;font-weight:850}.brand span{color:var(--cyan)}.status,.tag{border:1px solid var(--line);border-radius:99px;padding:6px 10px;color:var(--muted);font-size:12px}.hero{padding:38px 0 20px}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:.14em;font-weight:800}.hero h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.08;letter-spacing:-.05em;margin:10px 0}.muted{color:var(--muted)}.panel{background:#101d30df;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.auth{display:grid;grid-template-columns:1fr 1fr auto auto auto;gap:8px;align-items:center}.input,button{font:inherit;border-radius:9px;padding:10px 12px}.input{width:100%;min-width:0;background:#081729;color:white;border:1px solid #344b67}button{cursor:pointer;border:1px solid #385a78;background:#17324e;color:#eef8ff;font-weight:700}button.primary{background:linear-gradient(110deg,#62d9ed,#8eb7ff);color:#071321;border:0}button.gold{background:linear-gradient(110deg,#b98739,#efd18b);color:#201708;border:0}.toolbar{display:grid;grid-template-columns:1fr 210px;gap:10px}.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.commands{display:grid;gap:10px}.command{border:1px solid var(--line);border-radius:12px;padding:14px;background:#0d1b2c}.command h3{margin:0 0 4px;font-size:1rem}.command p{margin:5px 0 12px;color:var(--muted);font-size:13px}.command .row{display:flex;justify-content:space-between;gap:10px;align-items:center}.output{white-space:pre-wrap;min-height:210px;background:#071524;border:1px solid var(--line);border-radius:10px;padding:14px;color:#d9e8f7;font:13px/1.6 ui-monospace,monospace}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.notice{border-left:3px solid var(--gold);padding:10px 13px;background:#241f16;color:#e9d8b1;border-radius:6px;font-size:13px}.hidden{display:none!important}@media(max-width:760px){.wrap{padding:16px}.auth{grid-template-columns:1fr 1fr}.auth span{grid-column:1/-1}.toolbar,.layout{grid-template-columns:1fr}}
+</style></head><body><main class="wrap">
+<header class="top"><div class="brand">KM <span>KavisMart</span> · Automation Studio</div><div id="connection" class="status">Connecting to Supabase…</div></header>
+<section class="hero"><div class="eyebrow">BUILD · AUTOMATE · LAUNCH</div><h1>Your website and app command center.</h1><p class="muted">Search reusable development commands, generate project-specific execution prompts and save your work to your KavisMart account.</p></section>
+<section class="panel"><div class="auth"><input id="email" class="input" type="email" autocomplete="email" placeholder="Email address"><input id="password" class="input" type="password" autocomplete="current-password" placeholder="Password (8+ characters)"><button id="signup">Create account</button><button id="login" class="primary">Log in</button><button id="logout" class="hidden">Log out</button><span id="authStatus" class="muted">Guest · Free commands</span></div></section>
+<section class="panel"><div class="toolbar"><input id="search" class="input" placeholder="Search commands, e.g. Supabase RLS, Stripe, audit"><select id="category" class="input"><option value="">All categories</option></select></div></section>
+<div class="layout"><section class="panel"><div class="row"><h2>Command library</h2><span id="count" class="tag">Loading…</span></div><div id="commands" class="commands"><p class="muted">Loading command catalogue…</p></div></section>
+<section class="panel"><h2>Execution prompt</h2><p class="muted">Choose a command, add project context, then generate a prompt to copy or save.</p><input id="project" class="input" placeholder="Project / website name"><textarea id="context" class="input" rows="4" style="margin-top:9px" placeholder="Goal, issue, constraints, stack and expected result"></textarea><div id="selected" class="tag" style="display:inline-block;margin:10px 0">No command selected</div><div id="output" class="output">Select a command to start.</div><div class="actions"><button id="generate" class="primary">Generate prompt</button><button id="copy">Copy</button><button id="save" class="gold">Save prompt</button></div><p id="saveStatus" class="muted"></p></section></div>
+<div class="notice">Pro subscription checkout is not enabled in this release. Existing Store one-time Stripe functions have been preserved and must not be reused as subscription checkout.</div>
+<footer class="muted" style="padding:24px 0;font-size:12px">KavisMart · Connected to the existing KavisMart Supabase project · Browser uses publishable key only</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL="https://uyazlcqecuxfvkvvcxss.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_Js7wk9qB2ROapSWniL_Fsw_7tFr6gET";
+const $=id=>document.getElementById(id);
+let db=null,user=null,commands=[],selected=null;
+function status(msg){$("authStatus").textContent=msg}
+async function loadCommands(){
+ const {data,error}=await db.from("kas_commands").select("id,slug,title,category,description,prompt_template,access_tier").eq("published",true).order("sort_order");
+ if(error){$("commands").textContent="Could not load commands: "+error.message;return}
+ commands=data||[];$("count").textContent=commands.length+" available";
+ const cats=[...new Set(commands.map(x=>x.category))].sort();
+ $("category").innerHTML='<option value="">All categories</option>'+cats.map(c=>'<option>'+escapeHtml(c)+'</option>').join("");
+ render();
+}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+ const q=$("search").value.toLowerCase(),cat=$("category").value;
+ const list=commands.filter(c=>(!cat||c.category===cat)&&[c.title,c.slug,c.category,c.description].join(" ").toLowerCase().includes(q));
+ $("commands").innerHTML=list.map(c=>'<article class="command"><div class="row"><h3>'+escapeHtml(c.title)+'</h3><span class="tag">'+escapeHtml(c.access_tier)+'</span></div><p>'+escapeHtml(c.description)+'</p><button data-id="'+c.id+'">Use command</button></article>').join("")||'<p class="muted">No commands match this search.</p>';
+ $("commands").querySelectorAll("button[data-id]").forEach(b=>b.addEventListener("click",()=>choose(commands.find(c=>c.id===b.dataset.id))));
+}
+function choose(c){selected=c;$("selected").textContent=c.title+" · "+c.category;$("output").textContent="Ready to generate a prompt."}
+function generate(){
+ if(!selected){$("saveStatus").textContent="Choose a command first.";return}
+ const project=$("project").value.trim()||"KavisMart project",ctx=$("context").value.trim()||"No additional context supplied.";
+ $("output").textContent=selected.prompt_template+"\n\nPROJECT: "+project+"\n\nUSER CONTEXT:\n"+ctx+"\n\nEXECUTION RULES:\n1. Inspect before editing.\n2. Explain assumptions and risks.\n3. Preserve existing behavior and data.\n4. Use a separate branch for code changes.\n5. Provide tests, deployment steps and rollback instructions.";
+}
+async function refreshAuth(){
+ $("login").classList.toggle("hidden",!!user);$("signup").classList.toggle("hidden",!!user);
+ $("logout").classList.toggle("hidden",!user);$("email").classList.toggle("hidden",!!user);$("password").classList.toggle("hidden",!!user);
+ if(!user){status("Guest · Free commands");return}
+ status("Signed in: "+(user.email||"account"));
+}
+$("signup").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;if(!email||password.length<8){status("Enter an email and password of at least 8 characters.");return}const {error}=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});status(error?error.message:"Signup submitted. Check your email for verification.")};
+$("login").onclick=async()=>{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)status(error.message);else{user=data.user;await refreshAuth()}};
+$("logout").onclick=async()=>{const {error}=await db.auth.signOut();if(error)status(error.message)};
+$("search").addEventListener("input",render);$("category").addEventListener("change",render);
+$("generate").onclick=generate;
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("output").textContent);$("saveStatus").textContent="Copied."}catch(e){$("saveStatus").textContent="Clipboard unavailable; select and copy the prompt manually."}};
+$("save").onclick=async()=>{if(!user){$("saveStatus").textContent="Log in to save prompts.";return}if(!selected||$("output").textContent==="Select a command to start."){generate();if(!selected)return}const {error}=await db.from("kas_saved_prompts").insert({user_id:user.id,title:selected.title+" · "+($("project").value||"Project"),prompt:$("output").textContent});$("saveStatus").textContent=error?"Save failed: "+error.message:"Prompt saved to your KavisMart account."};
+(async()=>{try{db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);$("connection").textContent="Supabase connected";const {data}=await db.auth.getSession();user=data.session?.user||null;await refreshAuth();await loadCommands();db.auth.onAuthStateChange(async(_event,session)=>{user=session?.user||null;await refreshAuth();await loadCommands()})}catch(e){$("connection").textContent="Connection error";$("commands").textContent=e.message}})();
+</script></body></html>
