@@ -45,5 +45,27 @@ for (const file of ['functions/api/checkout.js','functions/api/stripe-webhook.js
   console.log((ok?'PASS':'FAIL')+' JavaScript syntax '+file);
   if(!ok){console.error(result.stderr||result.stdout);failures++;}
 }
+
+const browserConfigs = ['supabase-config.js','apps/studio/supabase-config.js','apps/market/supabase-config.js'];
+for (const file of browserConfigs) {
+  if (!fs.existsSync(file)) continue;
+  const source = fs.readFileSync(file, 'utf8');
+  const hasPrivateCredential = /service[_-]?role["']?\\s*[:=]\\s*["'][^"']+|sb_secret_[A-Za-z0-9_-]+|sk-[A-Za-z0-9]{20,}/i.test(source);
+  console.log((hasPrivateCredential ? 'FAIL' : 'PASS') + ' no private credential literal in ' + file);
+  if (hasPrivateCredential) failures++;
+  const hasPublishableKey = /sb_publishable_|anonKey\\s*:/i.test(source);
+  console.log((hasPublishableKey ? 'PASS' : 'WARN') + ' browser-safe Supabase key declaration in ' + file);
+}
+const headersFile = fs.existsSync('_headers') ? fs.readFileSync('_headers','utf8') : '';
+for (const [label,pattern] of [
+  ['X-Content-Type-Options nosniff',/X-Content-Type-Options:\\s*nosniff/i],
+  ['Referrer-Policy',/Referrer-Policy:\\s*strict-origin-when-cross-origin/i],
+  ['X-Frame-Options DENY',/X-Frame-Options:\\s*DENY/i],
+  ['Permissions-Policy',/Permissions-Policy:/i]
+]) {
+  const ok=pattern.test(headersFile);
+  console.log((ok?'PASS':'FAIL')+' security header: '+label);
+  if(!ok) failures++;
+}
 console.log('\nStatic smoke check only: does not verify live Stripe, Resend, Supabase, R2, RLS or browser behavior.');
 process.exitCode=failures?1:0;
