@@ -22,12 +22,12 @@ for(const [label,ok] of [
 ]){console.log((ok?'PASS':'FAIL')+' '+label);if(!ok)failures++;}
 const responsive=fs.existsSync('responsive.css')?fs.readFileSync('responsive.css','utf8'):'';
 for(const [label,ok] of [
-  ['homepage loads responsive stylesheet',/href=\"\/responsive\.css\"/i.test(homepage)],
-  ['homepage provides keyboard skip link',/class=\"skip-link\"[^>]*href=\"#main-content\"/i.test(homepage)&&/id=\"main-content\"/i.test(homepage)],
-  ['responsive stylesheet has 480px breakpoint',/@media\s*\(max-width:\s*480px\)/i.test(responsive)],
-  ['responsive stylesheet has 360px breakpoint',/@media\s*\(max-width:\s*360px\)/i.test(responsive)],
-  ['responsive grid columns prevent min-content overflow',/minmax\(0,1fr\)/i.test(responsive)],
-  ['responsive controls retain touch-friendly target sizing',/\.btn\{min-height:48px\}/i.test(responsive)&&/\.filter\{min-height:44px\}/i.test(responsive)]
+  ['homepage loads responsive stylesheet',homepage.includes('href="/responsive.css"')],
+  ['homepage provides keyboard skip link',homepage.includes('class="skip-link" href="#main-content"')&&homepage.includes('id="main-content"')],
+  ['responsive stylesheet has 480px breakpoint',responsive.includes('@media(max-width:480px)')],
+  ['responsive stylesheet has 360px breakpoint',responsive.includes('@media(max-width:360px)')],
+  ['responsive grid columns prevent min-content overflow',responsive.includes('minmax(0,1fr)')],
+  ['responsive controls retain touch-friendly target sizing',responsive.includes('.btn{min-height:48px}')&&responsive.includes('.filter{min-height:44px}')]
 ]){console.log((ok?'PASS':'FAIL')+' '+label);if(!ok)failures++;}
 const privacy=fs.existsSync('privacy.html')?fs.readFileSync('privacy.html','utf8'):'';
 for(const [label,ok] of [
