@@ -52,6 +52,11 @@ for (const name of ['Users can view own profile','Users can update own profile',
   console.log((ok?'PASS':'FAIL')+' duplicate owner policy removed: '+name);
   if (!ok) failures++;
 }
+for (const [label,ok] of [
+  ['anonymous subscription access revoked',policyMigration.includes('revoke all privileges on table public.kas_subscriptions from anon')],
+  ['subscription writes restricted to server-side webhook',policyMigration.includes('revoke insert, update, delete, truncate, references, trigger on table public.kas_subscriptions from authenticated')],
+  ['published command and plan reads retained for anon',policyMigration.includes('grant select on table public.kas_commands to anon') && policyMigration.includes('grant select on table public.kas_plans to anon')]
+]) { console.log((ok?'PASS':'FAIL')+' '+label); if (!ok) failures++; }
 const adminApi = fs.existsSync('functions/api/automation-admin.js') ? fs.readFileSync('functions/api/automation-admin.js','utf8') : '';
 for (const [label,ok] of [
   ['admin API validates session through Supabase Auth',adminApi.includes('/auth/v1/user')],
