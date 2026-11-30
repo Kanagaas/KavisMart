@@ -72,3 +72,52 @@ https://supabase.com/docs/guides/auth/password-security#password-strength-and-le
 - Completed: repository account-page inspection; live schema/RLS inventory; policy inventory; function definition and execution privilege checks; Edge Function source review; Security Advisor snapshot.
 - Not completed: browser signup/sign-in/reset flow; two-user isolation using real test accounts; admin claim test; live webhook replay; checkout and signed-download E2E; Auth Dashboard setting verification.
 - The accompanying SQL file is read-only and intended for repeatable inventory checks. Its output must be interpreted alongside authenticated test-account tests.
+
+
+## Follow-up verification — 2026-11-30
+
+### Production database status after the approved permission migration
+
+- Supabase project remains `ACTIVE_HEALTHY`.
+- Live migration history includes `20261130084652_revoke_browser_access_to_server_tables`. This is the version recorded by Supabase when the reviewed repository migration `20261130020000_revoke_browser_access_to_server_tables.sql` was applied.
+- Verified after application: anon and authenticated SELECT, INSERT, and UPDATE privileges are all false on `kas_payment_events`, `km_product_files`, and `km_stripe_events`.
+- Aggregate inventory: 24 public tables inspected; all 24 have RLS enabled; none have RLS disabled; 3 intentionally have no policies.
+
+### Additional live findings
+
+- Security Advisor still reports the 3 RLS-enabled/no-policy informational findings, authenticated execution of SECURITY DEFINER `consume_credits`, and leaked-password protection disabled.
+- The live `consume_credits` function has an empty search_path, derives the caller from `auth.uid()`, rejects null/non-positive/over-limit amounts, deducts only from that caller's credit row, and writes a usage ledger row. Authenticated EXECUTE is part of the documented atomic credit-consumption design. Do not revoke it or change it to INVOKER without a replacement design and tests.
+- `process_km_stripe_event` remains SECURITY DEFINER with EXECUTE denied to anon and authenticated.
+- Duplicate permissive policies are confirmed for all four CRUD operations on `projects`; performance advisor also reports duplicate policies on `profiles` and `kmv3_products`. These need migration-history reconciliation before cleanup.
+- Performance Advisor reports 16 RLS init-plan notices, 14 unused-index notices, one duplicate-index warning, and several missing foreign-key covering indexes. These are performance/maintenance items, not proof of an authorization bypass.
+
+### Application and payment code review
+
+- Browser Supabase configuration contains the project URL and a browser key only; the key value is intentionally omitted from this report.
+- Root `account.html`, `apps/studio/account.html`, and `apps/market/account.html` are represented by identical content in the inspected tree. The account UI supports email/password signup, login, reset, update, session restore, and sign-out. Browser interaction tests were not run.
+- Supabase JS browser import remains floating at `@2`; pinning an exact tested version is a separate dependency change.
+- Supabase Edge Functions are active: `km-create-checkout` and `km-download` require JWT verification; `km-stripe-webhook` disables platform JWT verification but validates Stripe signature and a five-minute timestamp window in code.
+- Checkout and download Edge Functions compare the request Origin against one configured `SITE_URL`. The configured secret value was not read. Confirm that the intended Marketplace and Studio origins are supported before using these functions across subdomains.
+- Legacy Cloudflare Pages functions remain in the repository. `functions/api/checkout.js` is called by `store-v4.js` and creates guest Stripe Checkout sessions without requiring a Supabase login. This may be intentional for guest purchases, but it is a separate payment/fulfillment path from the Supabase `km-*` functions and should be documented and tested as such. No live Cloudflare route status was available in this audit.
+- Root `index.ts` contains an AI handler with explicit TODOs for atomic credit reservation, plan-limit enforcement, token-usage recording, and failed-request refunds. Its deployment status was not verified; do not treat AI credit metering as production-complete based on this file.
+- Repository contains a smoke workflow that checks project structure, static content, secret-pattern scans, and JavaScript syntax. It does not test real Auth, RLS isolation, Stripe webhook replay, checkout, or downloads. No such end-to-end test was run in this audit.
+
+### Cloudflare and live-domain verification limitation
+
+- No connected Cloudflare management integration was available to inspect Pages deployments, Worker routes, environment-variable names/values, build logs, DNS, or rollback deployment IDs.
+- A public web crawl of the root domain returned legacy storefront content with a crawl timestamp approximately 1.8 years old. This is stale evidence and is not treated as a current live-site verification. Confirm the current Pages custom-domain mapping and deployment directly in Cloudflare before release.
+
+### Follow-up implementation plan
+
+1. Confirm the intended canonical host and all allowed origins for Marketplace, Studio, and root account callbacks.
+2. Confirm whether legacy guest checkout and the newer Supabase checkout/entitlement flow are both intended to remain active; trace the actual production routes before modifying either.
+3. Keep `consume_credits` authenticated-callable only while its caller-derived ownership checks and bounded atomic deduction remain in place; add tests using two controlled test users.
+4. Enable leaked-password protection in Supabase Auth after reviewing password policy and signup impact. This is a Dashboard setting and was not changed.
+5. Consolidate duplicate RLS policies only after confirming their migration ownership and verifying effective predicates are identical.
+6. Implement an AI credit reservation/usage/refund workflow before exposing the AI handler as a metered paid feature.
+7. Obtain Cloudflare deployment access and inspect Pages/Worker build logs, route bindings, secrets configuration, and custom domains.
+
+### Changes made in this follow-up
+
+- Documentation only: this follow-up addendum is being recorded on a separate GitHub audit branch.
+- No application source, SQL migration, database object, Auth setting, Edge Function, Cloudflare deployment, DNS record, or production secret was changed by this follow-up.
