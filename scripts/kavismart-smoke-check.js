@@ -20,6 +20,20 @@ for(const [label,ok] of [
   ['homepage links terms',/href="\/terms\.html"/i.test(homepage)],
   ['homepage has accessible navigation controls',/aria-expanded="false"/i.test(homepage)&&/aria-controls="links"/i.test(homepage)]
 ]){console.log((ok?'PASS':'FAIL')+' '+label);if(!ok)failures++;}
+const market=fs.existsSync('apps/market/index.html')?fs.readFileSync('apps/market/index.html','utf8'):'';
+for(const [label,ok] of [
+  ['Marketplace has mobile navigation trigger',/id="marketMenu"[^>]*aria-expanded="false"[^>]*aria-controls="marketNav"/i.test(market)],
+  ['Marketplace navigation has controlled mobile panel',/id="marketNav"[^>]*aria-label="Main navigation"/i.test(market)],
+  ['Marketplace mobile menu has open-state CSS',/\.nav\.open\s*\{\s*display:flex/i.test(market)],
+  ['Marketplace menu supports Escape dismissal',/e\.key==='Escape'[\\s\\S]{0,180}setMenu\(false\)/.test(market)]
+]){console.log((ok?'PASS':'FAIL')+' '+label);if(!ok)failures++;}
+const studio=fs.existsSync('apps/studio/index.html')?fs.readFileSync('apps/studio/index.html','utf8'):'';
+for(const [label,ok] of [
+  ['Studio mobile menu has accessible controls',/id="hamb"[^>]*aria-expanded="false"[^>]*aria-controls="sidebar"/i.test(studio)],
+  ['Studio collapsed navigation labels remain accessible',/b\.setAttribute\('aria-label',label\)[\\s\\S]{0,120}b\.setAttribute\('title',label\)/.test(studio)],
+  ['Studio mobile drawer has dismiss backdrop',/id="sideBackdrop"/.test(studio)&&/sideBackdrop\.onclick=\(\)=>setSidebar\(false\)/.test(studio)],
+  ['Studio mobile drawer supports Escape dismissal',/e\.key==='Escape'[\\s\\S]{0,180}setSidebar\(false\)/.test(studio)]
+]){console.log((ok?'PASS':'FAIL')+' '+label);if(!ok)failures++;}
 const privacy=fs.existsSync('privacy.html')?fs.readFileSync('privacy.html','utf8'):'';
 for(const [label,ok] of [
   ['privacy page has title',/<title>Privacy Policy \| KavisMart<\/title>/i.test(privacy)],
