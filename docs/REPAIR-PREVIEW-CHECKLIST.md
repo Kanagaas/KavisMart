@@ -27,6 +27,7 @@ Use generated `*.pages.dev` preview hostnames. Do not attach `kavismart.com`, `a
 
 The admin dashboard now calls `GET /api/automation-admin`. Configure these Cloudflare Pages environment variables in the preview environment only:
 
+- `ADMIN_ALLOWED_ORIGIN`: the exact HTTPS `*.pages.dev` preview origin for the Automation preview.
 - `SUPABASE_URL`: the intended non-production Supabase project URL.
 - `SUPABASE_PUBLISHABLE_KEY` (or `SUPABASE_ANON_KEY`): public key used only to validate the user session with Supabase Auth.
 - `SUPABASE_SERVICE_ROLE_KEY`: private server-side key; never expose to browser builds or logs.
