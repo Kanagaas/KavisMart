@@ -6,5 +6,4 @@ where id = 'pro_monthly' and currency = 'INR' and price_minor = 99900;
 
 -- Webhook upsert key; NULL provider IDs remain allowed for incomplete rows.
 create unique index if not exists kas_subscriptions_provider_subscription_uidx
-on public.kas_subscriptions(provider, provider_subscription_id)
-where provider_subscription_id is not null;
+on public.kas_subscriptions(provider, provider_subscription_id);
