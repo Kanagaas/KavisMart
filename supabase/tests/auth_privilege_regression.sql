@@ -19,7 +19,7 @@ BEGIN
 
   IF NOT has_table_privilege('authenticated', 'public.profiles', 'SELECT')
      OR NOT has_table_privilege('authenticated', 'public.profiles', 'UPDATE')
-     OR has_table_privilege('authenticated', 'public.projects', 'SELECT')
+     OR NOT has_table_privilege('authenticated', 'public.projects', 'SELECT')
      OR NOT has_table_privilege('authenticated', 'public.projects', 'INSERT')
      OR NOT has_table_privilege('authenticated', 'public.projects', 'UPDATE')
      OR NOT has_table_privilege('authenticated', 'public.projects', 'DELETE')
@@ -42,12 +42,12 @@ BEGIN
     RAISE EXCEPTION 'authenticated retains an unexpected UPDATE privilege on billing/credit tables';
   END IF;
 
-  IF NOT has_table_privilege('anon', 'public.kas_payment_events', 'SELECT') = false
-     OR NOT has_table_privilege('authenticated', 'public.kas_payment_events', 'SELECT') = false
-     OR NOT has_table_privilege('anon', 'public.km_product_files', 'SELECT') = false
-     OR NOT has_table_privilege('authenticated', 'public.km_product_files', 'SELECT') = false
-     OR NOT has_table_privilege('anon', 'public.km_stripe_events', 'SELECT') = false
-     OR NOT has_table_privilege('authenticated', 'public.km_stripe_events', 'SELECT') = false THEN
+  IF has_table_privilege('anon', 'public.kas_payment_events', 'SELECT')
+     OR has_table_privilege('authenticated', 'public.kas_payment_events', 'SELECT')
+     OR has_table_privilege('anon', 'public.km_product_files', 'SELECT')
+     OR has_table_privilege('authenticated', 'public.km_product_files', 'SELECT')
+     OR has_table_privilege('anon', 'public.km_stripe_events', 'SELECT')
+     OR has_table_privilege('authenticated', 'public.km_stripe_events', 'SELECT') THEN
     RAISE EXCEPTION 'Server-only table SELECT privilege regression detected';
   END IF;
 END $$;
