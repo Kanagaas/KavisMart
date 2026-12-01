@@ -49,3 +49,23 @@ img,svg,video,iframe{max-width:100%}
 @media(prefers-reduced-motion:reduce){
   .btn{transition:none}
 }
+
+/* Pricing feature — extends the existing KavisMart navy/cyan system. */
+.pricing-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.pricing-plan{display:flex;flex-direction:column;min-width:0;padding:25px;border:1px solid #2c4863;border-radius:20px;background:linear-gradient(145deg,#122741,#0b192a)}
+.pricing-plan.featured{border-color:#55d9ef;box-shadow:0 0 38px #55d9ef18}
+.pricing-plan h3{margin:13px 0 4px;font-size:1.35rem}
+.pricing-plan .plan-price{margin:4px 0 8px;color:#55d9ef;font-size:2.35rem;font-weight:900;letter-spacing:-.06em;line-height:1.2}
+.pricing-plan .plan-price small{color:#a4b5c8;font-size:.95rem;font-weight:600;letter-spacing:0}
+.pricing-plan ul{list-style:none;padding:0;margin:14px 0 22px}
+.pricing-plan li{padding:8px 0;border-bottom:1px solid #233b52;color:#d5e3ef}
+.pricing-plan li:before{content:'✓';color:#55d9ef;font-weight:900;margin-right:10px}
+.pricing-plan .btn{margin-top:auto;align-self:flex-start}
+.pricing-note{margin-top:22px;padding:18px 20px;border:1px solid #52617a;border-radius:14px;background:#101d2e;color:#d5e3ef}
+.pricing-faq{margin-top:30px}
+.pricing-faq h3{font-size:1.25rem}
+.pricing-faq details{border-bottom:1px solid #253a52;padding:14px 0}
+.pricing-faq summary{cursor:pointer;font-weight:750}
+.pricing-faq p{color:#a4b5c8}
+@media(max-width:950px){.pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.pricing-grid{grid-template-columns:minmax(0,1fr)}.pricing-plan{padding:21px}.pricing-plan .plan-price{font-size:2.15rem}.pricing-plan .btn{width:100%;align-self:stretch}}
