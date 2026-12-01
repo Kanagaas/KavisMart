@@ -43,6 +43,6 @@ $("contactForm").addEventListener("submit",async e=>{
  button.disabled=true;button.textContent="Sending…";out.textContent="Sending your enquiry securely…";
  try{const {data:{session}}=await client.auth.getSession();const {error}=await client.from("mnw_contact_messages").insert({...payload,user_id:session?.user?.id||null});if(error)throw error;form.reset();out.textContent="Thank you. Your enquiry has been received.";out.className="form-status success-text";}
  catch(error){out.textContent="We could not send your message. "+(error.message||"Please try again.");out.className="form-status error-text";}
- finally{button.disabled=false;button.innerHTML='Send enquiry <span>→</span>';}
+ finally{button.disabled=false;button.textContent='Send enquiry →';}
 });
 loadCatalog();
