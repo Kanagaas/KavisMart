@@ -50,16 +50,16 @@ drop policy if exists "Published products are visible to everyone" on public.mnw
 create policy "Published products are visible to everyone" on public.mnw_products for select to anon, authenticated using (is_published = true);
 
 drop policy if exists "Users read their saved products" on public.mnw_saved_products;
-create policy "Users read their saved products" on public.mnw_saved_products for select to authenticated using (auth.uid() = user_id);
+create policy "Users read their saved products" on public.mnw_saved_products for select to authenticated using ((select auth.uid()) = user_id);
 drop policy if exists "Users save their own products" on public.mnw_saved_products;
-create policy "Users save their own products" on public.mnw_saved_products for insert to authenticated with check (auth.uid() = user_id);
+create policy "Users save their own products" on public.mnw_saved_products for insert to authenticated with check ((select auth.uid()) = user_id);
 drop policy if exists "Users remove their own saved products" on public.mnw_saved_products;
-create policy "Users remove their own saved products" on public.mnw_saved_products for delete to authenticated using (auth.uid() = user_id);
+create policy "Users remove their own saved products" on public.mnw_saved_products for delete to authenticated using ((select auth.uid()) = user_id);
 
 drop policy if exists "Visitors submit contact messages" on public.mnw_contact_messages;
-create policy "Visitors submit contact messages" on public.mnw_contact_messages for insert to anon, authenticated with check (user_id is null or user_id = auth.uid());
+create policy "Visitors submit contact messages" on public.mnw_contact_messages for insert to anon, authenticated with check (user_id is null or user_id = (select auth.uid()));
 drop policy if exists "Users read their own contact messages" on public.mnw_contact_messages;
-create policy "Users read their own contact messages" on public.mnw_contact_messages for select to authenticated using (auth.uid() = user_id);
+create policy "Users read their own contact messages" on public.mnw_contact_messages for select to authenticated using ((select auth.uid()) = user_id);
 
 revoke all on public.mnw_products from anon, authenticated;
 grant select on public.mnw_products to anon, authenticated;
