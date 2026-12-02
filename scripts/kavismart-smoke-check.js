@@ -3,13 +3,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const checks = [
-  'index.html','supabase-config.js','SUBDOMAIN-DEPLOYMENT.md',
+  'index.html','scripts/test-admin-api.mjs','supabase-config.js','SUBDOMAIN-DEPLOYMENT.md','SITE-REPAIR-AUDIT-2026-12-01.md',
   'apps/studio/index.html','apps/studio/account.html',
   'apps/market/index.html','apps/market/account.html',
   'AUTOMATION/COMMAND_CENTER.md','PRODUCTION-AUDIT.md',
   'products.html','store-v4.css','store-v4.js','order-success.html','terms.html','privacy.html','refund-policy.html',
-  'functions/api/checkout.js','functions/api/stripe-webhook.js','functions/download.js',
-  'supabase/migrations/202611250001_digital_orders.sql','DIGITAL-STORE-SETUP.md'
+  'functions/api/checkout.js','functions/api/stripe-webhook.js','functions/api/automation-admin.js','functions/download.js',
+  'supabase/migrations/202611250001_digital_orders.sql','supabase/migrations/202612010001_consolidate_duplicate_owner_policies.sql','DIGITAL-STORE-SETUP.md'
 ];
 let failures=0;
 const homepage=fs.existsSync('index.html')?fs.readFileSync('index.html','utf8'):'';
@@ -38,13 +38,32 @@ for(const [label,ok] of [
 for(const item of checks){const exists=fs.existsSync(path.resolve(process.cwd(),item));console.log((exists?'PASS':'FAIL')+' '+item);if(!exists)failures++;}
 const config=fs.existsSync('supabase-config.js')?fs.readFileSync('supabase-config.js','utf8'):'';
 if(config){const suspicious=/service[_-]?role|secret[_-]?key|sk-[A-Za-z0-9]{20,}/i.test(config);console.log((suspicious?'FAIL':'PASS')+' browser configuration secret-pattern scan');if(suspicious)failures++;console.log((/url:\s*"https:\/\//.test(config)?'PASS':'WARN')+' Supabase URL configured');console.log((/anonKey:\s*"sb_publishable_|anonKey:\s*"eyJ/.test(config)?'PASS':'WARN')+' publishable/anon key pattern');}
-for (const file of ['functions/api/checkout.js','functions/api/stripe-webhook.js','functions/download.js','store-v4.js']) {
+for (const file of ['functions/api/checkout.js','functions/api/stripe-webhook.js','functions/api/automation-admin.js','functions/download.js','store-v4.js']) {
   const source=fs.readFileSync(file,'utf8');
   const result=spawnSync(process.execPath,['--input-type=module','--check'],{input:source,encoding:'utf8'});
   const ok=result.status===0;
   console.log((ok?'PASS':'FAIL')+' JavaScript syntax '+file);
   if(!ok){console.error(result.stderr||result.stdout);failures++;}
 }
+
+const policyMigration = fs.existsSync('supabase/migrations/202612010001_consolidate_duplicate_owner_policies.sql') ? fs.readFileSync('supabase/migrations/202612010001_consolidate_duplicate_owner_policies.sql','utf8') : '';
+for (const name of ['Users can view own profile','Users can update own profile','projects_delete_own','projects_insert_own','projects_select_own','projects_update_own']) {
+  const ok = policyMigration.includes('drop policy if exists "' + name + '"');
+  console.log((ok?'PASS':'FAIL')+' duplicate owner policy removed: '+name);
+  if (!ok) failures++;
+}
+for (const [label,ok] of [
+  ['anonymous subscription access revoked',policyMigration.includes('revoke all privileges on table public.kas_subscriptions from anon')],
+  ['subscription writes restricted to server-side webhook',policyMigration.includes('revoke insert, update, delete, truncate, references, trigger on table public.kas_subscriptions from authenticated')],
+  ['published command and plan reads retained for anon',policyMigration.includes('grant select on table public.kas_commands to anon') && policyMigration.includes('grant select on table public.kas_plans to anon')]
+]) { console.log((ok?'PASS':'FAIL')+' '+label); if (!ok) failures++; }
+const adminApi = fs.existsSync('functions/api/automation-admin.js') ? fs.readFileSync('functions/api/automation-admin.js','utf8') : '';
+for (const [label,ok] of [
+  ['admin API validates session through Supabase Auth',adminApi.includes('/auth/v1/user')],
+  ['admin API requires trusted app_metadata role',adminApi.includes('user?.app_metadata?.role !== "admin"')],
+  ['admin API keeps service-role access server-side',adminApi.includes('env.SUPABASE_SERVICE_ROLE_KEY') && !adminApi.includes('sb_secret_')],
+  ['admin API limits CORS to automation subdomain',adminApi.includes('https://automation.kavismart.com')]
+]) { console.log((ok?'PASS':'FAIL')+' '+label); if(!ok) failures++; }
 
 const browserConfigs = ['supabase-config.js','apps/studio/supabase-config.js','apps/market/supabase-config.js'];
 for (const file of browserConfigs) {
@@ -67,5 +86,9 @@ for (const [label,pattern] of [
   console.log((ok?'PASS':'FAIL')+' security header: '+label);
   if(!ok) failures++;
 }
-console.log('\nStatic smoke check only: does not verify live Stripe, Resend, Supabase, R2, RLS or browser behavior.');
+const adminTest=spawnSync(process.execPath,['scripts/test-admin-api.mjs'],{encoding:'utf8'});
+console.log((adminTest.status===0?'PASS':'FAIL')+' admin API authorization integration tests');
+if(adminTest.stdout) console.log(adminTest.stdout.trim());
+if(adminTest.status!==0){console.error(adminTest.stderr||adminTest.stdout);failures++;}
+console.log('\nStatic and mocked endpoint checks only: does not verify live Stripe, Resend, Supabase, R2, RLS or browser behavior.');
 process.exitCode=failures?1:0;
