@@ -6,7 +6,7 @@ export async function onRequestGet({ request, env }) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return privateJson({ error: "Purchase history is not configured." }, 503);
 
   const url = new URL(env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/digital_orders");
-  url.searchParams.set("select", "id,product_id,amount_total,currency,paid_at,expires_at,created_at");
+  url.searchParams.set("select", "id,product_id,customer_email,amount_total,currency,paid_at,expires_at,created_at");
   url.searchParams.set("customer_email", "ilike." + auth.user.email);
   url.searchParams.set("order", "created_at.desc");
   const response = await fetch(url, {
