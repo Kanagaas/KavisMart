@@ -54,7 +54,8 @@ for (const [label,ok] of [
   ['legacy downloads use fixed product-to-object mapping',accountDownload.includes('const FILES =') && accountDownload.includes('PRODUCTS_BUCKET.get(file.key)')],
   ['browser portal contains no service-role credential',!/service[_-]?role|sb_secret_/i.test(customerPortal)]
 ]) { console.log((ok?'PASS':'FAIL')+' '+label); if(!ok) failures++; }
-\nconst config=fs.existsSync('supabase-config.js')?fs.readFileSync('supabase-config.js','utf8'):'';
+
+const config=fs.existsSync('supabase-config.js')?fs.readFileSync('supabase-config.js','utf8'):'';
 if(config){const suspicious=/service[_-]?role|secret[_-]?key|sk-[A-Za-z0-9]{20,}/i.test(config);console.log((suspicious?'FAIL':'PASS')+' browser configuration secret-pattern scan');if(suspicious)failures++;console.log((/url:\s*"https:\/\//.test(config)?'PASS':'WARN')+' Supabase URL configured');console.log((/anonKey:\s*"sb_publishable_|anonKey:\s*"eyJ/.test(config)?'PASS':'WARN')+' publishable/anon key pattern');}
 for (const file of ['functions/api/checkout.js','functions/api/stripe-webhook.js','functions/api/automation-admin.js','functions/download.js','functions/_shared/account-auth.js','functions/api/account-downloads.js','functions/api/account-download.js','store-v4.js']) {
   const source=fs.readFileSync(file,'utf8');
