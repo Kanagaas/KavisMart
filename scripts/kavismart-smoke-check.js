@@ -8,7 +8,7 @@ const checks = [
   'apps/market/index.html','apps/market/account.html',
   'AUTOMATION/COMMAND_CENTER.md','PRODUCTION-AUDIT.md',
   'products.html','store-v4.css','store-v4.js','order-success.html','terms.html','privacy.html','refund-policy.html',
-  'functions/api/checkout.js','functions/api/stripe-webhook.js','functions/api/automation-admin.js','functions/download.js',
+  'functions/api/checkout.js','functions/api/stripe-webhook.js','functions/api/automation-admin.js','functions/download.js',\n  'functions/_shared/account-auth.js','functions/api/account-downloads.js','functions/api/account-download.js','brand-preview/index.html','brand-preview/account.html',
   'supabase/migrations/202611250001_digital_orders.sql','supabase/migrations/202612010001_consolidate_duplicate_owner_policies.sql','DIGITAL-STORE-SETUP.md'
 ];
 let failures=0;
@@ -36,9 +36,26 @@ for(const [label,ok] of [
   ['privacy page links back to homepage',/href="\/">/i.test(privacy)]
 ]){console.log((ok?'PASS':'FAIL')+' '+label);if(!ok)failures++;}
 for(const item of checks){const exists=fs.existsSync(path.resolve(process.cwd(),item));console.log((exists?'PASS':'FAIL')+' '+item);if(!exists)failures++;}
-const config=fs.existsSync('supabase-config.js')?fs.readFileSync('supabase-config.js','utf8'):'';
+
+const customerPortal = fs.existsSync('brand-preview/account.html') ? fs.readFileSync('brand-preview/account.html','utf8') : '';
+const accountAuth = fs.existsSync('functions/_shared/account-auth.js') ? fs.readFileSync('functions/_shared/account-auth.js','utf8') : '';
+const accountList = fs.existsSync('functions/api/account-downloads.js') ? fs.readFileSync('functions/api/account-downloads.js','utf8') : '';
+const accountDownload = fs.existsSync('functions/api/account-download.js') ? fs.readFileSync('functions/api/account-download.js','utf8') : '';
+for (const [label,ok] of [
+  ['brand preview links to customer account',fs.existsSync('brand-preview/index.html') && fs.readFileSync('brand-preview/index.html','utf8').includes('href="account.html"')],
+  ['customer portal uses Supabase Auth',customerPortal.includes('signInWithPassword') && customerPortal.includes('signUp')],
+  ['customer portal loads owner-scoped entitlements',customerPortal.includes('from("km_entitlements")') && customerPortal.includes('km_products(name,slug,description)')],
+  ['customer portal requests server-authorized secure downloads',customerPortal.includes('functions.invoke("km-download"')],
+  ['server validates customer token with Supabase Auth',accountAuth.includes('/auth/v1/user')],
+  ['server requires confirmed customer email',accountAuth.includes('user.email_confirmed_at')],
+  ['legacy purchase history is filtered by verified email',accountList.includes('customer_email') && accountList.includes('toLowerCase()')],
+  ['legacy downloads enforce order ownership and expiry',accountDownload.includes('customer_email') && accountDownload.includes('Date.parse(order.expires_at)')],
+  ['legacy downloads use fixed product-to-object mapping',accountDownload.includes('const FILES =') && accountDownload.includes('PRODUCTS_BUCKET.get(file.key)')],
+  ['browser portal contains no service-role credential',!/service[_-]?role|sb_secret_/i.test(customerPortal)]
+]) { console.log((ok?'PASS':'FAIL')+' '+label); if(!ok) failures++; }
+\nconst config=fs.existsSync('supabase-config.js')?fs.readFileSync('supabase-config.js','utf8'):'';
 if(config){const suspicious=/service[_-]?role|secret[_-]?key|sk-[A-Za-z0-9]{20,}/i.test(config);console.log((suspicious?'FAIL':'PASS')+' browser configuration secret-pattern scan');if(suspicious)failures++;console.log((/url:\s*"https:\/\//.test(config)?'PASS':'WARN')+' Supabase URL configured');console.log((/anonKey:\s*"sb_publishable_|anonKey:\s*"eyJ/.test(config)?'PASS':'WARN')+' publishable/anon key pattern');}
-for (const file of ['functions/api/checkout.js','functions/api/stripe-webhook.js','functions/api/automation-admin.js','functions/download.js','store-v4.js']) {
+for (const file of ['functions/api/checkout.js','functions/api/stripe-webhook.js','functions/api/automation-admin.js','functions/download.js','functions/_shared/account-auth.js','functions/api/account-downloads.js','functions/api/account-download.js','store-v4.js']) {
   const source=fs.readFileSync(file,'utf8');
   const result=spawnSync(process.execPath,['--input-type=module','--check'],{input:source,encoding:'utf8'});
   const ok=result.status===0;
