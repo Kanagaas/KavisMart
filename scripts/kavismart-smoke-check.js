@@ -8,7 +8,8 @@ const checks = [
   'apps/market/index.html','apps/market/account.html',
   'AUTOMATION/COMMAND_CENTER.md','PRODUCTION-AUDIT.md',
   'products.html','store-v4.css','store-v4.js','order-success.html','terms.html','privacy.html','refund-policy.html',
-  'functions/api/checkout.js','functions/api/stripe-webhook.js','functions/api/automation-admin.js','functions/download.js',\n  'functions/_shared/account-auth.js','functions/api/account-downloads.js','functions/api/account-download.js','brand-preview/index.html','brand-preview/account.html',
+  'functions/api/checkout.js','functions/api/stripe-webhook.js','functions/api/automation-admin.js','functions/download.js',
+  'functions/_shared/account-auth.js','functions/api/account-downloads.js','functions/api/account-download.js','brand-preview/index.html','brand-preview/account.html',
   'supabase/migrations/202611250001_digital_orders.sql','supabase/migrations/202612010001_consolidate_duplicate_owner_policies.sql','DIGITAL-STORE-SETUP.md'
 ];
 let failures=0;
