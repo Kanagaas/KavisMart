@@ -59,9 +59,8 @@ Deno.serve(async (req) => {
       .select("processed_at").eq("stripe_event_id", event.id).maybeSingle();
     if (error) return json({ error: "Could not inspect event state." }, 500);
     if (prior?.processed_at) return json({ received: true, duplicate: true });
-    // Another delivery may still be processing, or a previous attempt failed.
-    // Ask Stripe to retry rather than risk concurrent side effects.
-    return json({ error: "Event is already recorded but not yet completed; retry later." }, 500);
+    // An earlier attempt may have failed before completion. Retry the idempotent
+    // handlers: invoice IDs and request/event IDs are independently deduplicated.
   }
 
   const markProcessed = async () => {
