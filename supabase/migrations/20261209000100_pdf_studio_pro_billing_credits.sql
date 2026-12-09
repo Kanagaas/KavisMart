@@ -62,7 +62,7 @@ create table if not exists public.pdf_studio_usage_logs (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   period_id uuid not null references public.pdf_studio_credit_periods(id) on delete restrict,
-  request_id uuid not null,
+  request_id uuid not null unique,
   operation text not null default 'standard_pdf' check (operation = 'standard_pdf'),
   credits_reserved integer not null default 10 check (credits_reserved = 10),
   status text not null default 'reserved' check (status in ('reserved','succeeded','failed')),
@@ -70,7 +70,6 @@ create table if not exists public.pdf_studio_usage_logs (
   failure_code text,
   created_at timestamptz not null default now(),
   settled_at timestamptz,
-  unique (user_id, request_id)
 );
 create index if not exists pdf_studio_usage_logs_user_created_idx
   on public.pdf_studio_usage_logs(user_id, created_at desc);
@@ -188,7 +187,20 @@ begin
     (user_id, period_id, request_id, operation, credits_reserved, status)
   values
     (v_user_id, v_period.id, p_request_id, 'standard_pdf', 10, 'reserved')
+  on conflict (request_id) do nothing
   returning * into v_usage;
+
+  if v_usage.id is null then
+    select * into v_usage from public.pdf_studio_usage_logs
+    where user_id = v_user_id and request_id = p_request_id;
+    if not found then
+      raise exception 'Request id is already used by another account' using errcode = '23505';
+    end if;
+    return jsonb_build_object(
+      'usage_id', v_usage.id, 'status', v_usage.status,
+      'credits_reserved', v_usage.credits_reserved, 'idempotent_replay', true
+    );
+  end if;
 
   update public.pdf_studio_credit_periods
     set credits_remaining = credits_remaining - 10
