@@ -94,7 +94,7 @@ if(adminTest.status!==0){console.error(adminTest.stderr||adminTest.stdout);failu
 const aiFunction = fs.existsSync('index.ts') ? fs.readFileSync('index.ts','utf8') : '';
 for (const [label,ok] of [
   ['AI endpoint reserves credits before model request',aiFunction.indexOf('supabase.rpc("consume_credits"') >= 0 && aiFunction.indexOf('consume_credits') < aiFunction.indexOf('https://api.openai.com/v1/responses')],
-  ['AI endpoint refunds failed provider requests',aiFunction.includes('supabase.rpc("refund_credits"')],
+  ['AI endpoint refunds failed provider requests',aiFunction.includes('admin.rpc("refund_credits"')],
   ['AI endpoint restricts CORS to configured KavisMart origins',aiFunction.includes('https://studio.kavismart.com') && aiFunction.includes('ALLOWED_ORIGINS.has(origin)')],
   ['AI endpoint returns credit usage metadata',aiFunction.includes('credits_used: creditCost') && aiFunction.includes('credits_remaining: balance')]
 ]) { console.log((ok?'PASS':'FAIL')+' '+label); if(!ok) failures++; }
