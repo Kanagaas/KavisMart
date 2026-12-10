@@ -40,7 +40,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{display:g
     <div class="card"><div class="statlabel">Products in library</div><div class="statvalue" id="statProducts">0</div><div class="trend">Your saved catalogue</div></div>
     <div class="card"><div class="statlabel">Draft campaigns</div><div class="statvalue" id="statCampaigns">0</div><div class="trend">Ready for your review</div></div>
     <div class="card"><div class="statlabel">Connected channels</div><div class="statvalue">0 / 3</div><div class="muted small">Connect accounts in Integrations</div></div>
-    <div class="card"><div class="statlabel">AI credits</div><div class="statvalue">Demo</div><div class="muted small">Server metering not enabled yet</div></div>
+    <div class="card"><div class="statlabel">AI credits</div><div class="statvalue">—</div><div class="muted small">Sign in to load live balance</div></div>
    </div>
    <div class="grid cols">
     <div class="card"><h3 class="sectiontitle">Quick launch</h3><div class="grid quick">
@@ -70,7 +70,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{display:g
     <div class="card"><div class="split"><h3 class="sectiontitle">Outline preview</h3><span class="tag">Editable draft</span></div><div id="outlineOut" class="output">Your generated outline will appear here. Add your book brief and select Generate outline.</div><div class="actions"><button class="btn secondary" id="copyOutline">Copy outline</button><button class="btn secondary" id="exportOutline">Download Markdown</button></div></div>
    </div>
    <div class="card" style="margin-top:15px"><h3 class="sectiontitle">Chapter writer</h3><div class="formgrid"><div class="field"><label>Chapter number</label><input id="chapterNo" type="number" min="1" value="1"></div><div class="field"><label>Chapter heading</label><input id="chapterHeading" placeholder="Enter a chapter heading"></div></div><div class="actions"><button class="btn secondary" id="draftChapter">Create chapter starter</button></div><div id="chapterOut" class="output" style="margin-top:12px">Chapter starter will appear here.</div></div>
-   <div class="notice warn">This preview uses a local drafting engine with structured starter text. Connect a secured AI backend to enable real AI generation. Always fact-check, edit, and verify rights before selling a manuscript.</div>
+   <div class="notice warn">Signed-in users can request metered AI generation when the preview Edge Function is configured. If AI is unavailable, the local structured drafting fallback remains available. Always fact-check, edit, and verify rights before selling a manuscript.</div>
   </section>
 
   <section class="view" id="v-factory">
