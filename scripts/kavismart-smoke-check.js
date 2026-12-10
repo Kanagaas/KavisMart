@@ -127,7 +127,8 @@ for (const [label,ok] of [
   ['Studio loads its Supabase browser configuration',studioApp.includes('<script src="/supabase-config.js"></script>')],
   ['Studio invokes authenticated AI Edge Function',studioApp.includes("cloudClient.functions.invoke('ai-generate'")],
   ['Studio invokes the matching ai-generate function slug',studioApp.includes("functions.invoke('ai-generate'")],
-  ['Studio loads owner-scoped live AI credit balance',studioApp.includes("from('user_credits').select('credits')") && studioApp.includes('await loadCreditBalance()')]
+  ['Studio loads owner-scoped live AI credit balance',studioApp.includes("from('user_credits').select('credits')") && studioApp.includes('await loadCreditBalance()')],
+  ['Studio no longer labels AI metering as demo-only',!studioApp.includes('Server metering not enabled yet') && studioApp.includes('Sign in to load live balance')]
 ]) { console.log((ok?'PASS':'FAIL')+' '+label); if(!ok) failures++; }
 
 console.log('\nStatic and mocked endpoint checks only: does not verify live Stripe, Resend, Supabase, R2, RLS or browser behavior.');
