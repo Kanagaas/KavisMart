@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const checks = [
-  'index.html','scripts/test-admin-api.mjs','supabase-config.js','SUBDOMAIN-DEPLOYMENT.md','SITE-REPAIR-AUDIT-2026-12-01.md',
+  'index.html','supabase/functions/ai-generate/index.ts','scripts/test-admin-api.mjs','supabase-config.js','SUBDOMAIN-DEPLOYMENT.md','SITE-REPAIR-AUDIT-2026-12-01.md',
   'apps/studio/index.html','apps/studio/account.html',
   'apps/market/index.html','apps/market/account.html',
   'AUTOMATION/COMMAND_CENTER.md','PRODUCTION-AUDIT.md',
@@ -97,6 +97,13 @@ for (const [label,ok] of [
   ['AI endpoint refunds failed provider requests',aiFunction.includes('supabase.rpc("refund_credits"')],
   ['AI endpoint restricts CORS to configured KavisMart origins',aiFunction.includes('https://studio.kavismart.com') && aiFunction.includes('ALLOWED_ORIGINS.has(origin)')],
   ['AI endpoint returns credit usage metadata',aiFunction.includes('credits_used: creditCost') && aiFunction.includes('credits_remaining: balance')]
+]) { console.log((ok?'PASS':'FAIL')+' '+label); if(!ok) failures++; }
+
+
+const aiEdgeFunction = fs.existsSync('supabase/functions/ai-generate/index.ts') ? fs.readFileSync('supabase/functions/ai-generate/index.ts','utf8') : '';
+for (const [label,ok] of [
+  ['Supabase CLI AI function entrypoint includes atomic debit and refund',aiEdgeFunction.includes('consume_credits') && aiEdgeFunction.includes('refund_credits')],
+  ['Studio invokes the matching ai-generate function slug',studioApp.includes("functions.invoke('ai-generate'")]
 ]) { console.log((ok?'PASS':'FAIL')+' '+label); if(!ok) failures++; }
 
 const razorpayCreate = fs.existsSync('supabase/functions/kas-create-razorpay-subscription/index.ts') ? fs.readFileSync('supabase/functions/kas-create-razorpay-subscription/index.ts','utf8') : '';
