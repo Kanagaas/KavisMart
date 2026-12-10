@@ -27,13 +27,16 @@ Deno.serve(async (req) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const authHeader = req.headers.get("Authorization");
-  if (!supabaseUrl || !anonKey || !authHeader?.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401, origin);
+  if (!supabaseUrl || !anonKey || !serviceKey) return json({ error: "Credit service is not configured." }, 503, origin);
+  if (!authHeader?.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401, origin);
 
   const supabase = createClient(supabaseUrl, anonKey, {
     global: { headers: { Authorization: authHeader } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return json({ error: "Unauthorized" }, 401, origin);
 
@@ -71,7 +74,8 @@ Deno.serve(async (req) => {
     });
     if (!upstream.ok) {
       console.error("AI provider error", upstream.status);
-      const { error: refundError } = await supabase.rpc("refund_credits", {
+      const { error: refundError } = await admin.rpc("refund_credits", {
+        p_user_id: user.id,
         p_amount: creditCost,
         p_description: "Refund: AI provider request failed",
         p_reference_id: requestId,
@@ -84,7 +88,8 @@ Deno.serve(async (req) => {
     const output = (result.output ?? []).flatMap((item: any) => item.content ?? [])
       .filter((item: any) => item.type === "output_text").map((item: any) => item.text).join("\n");
     if (!output) {
-      const { error: refundError } = await supabase.rpc("refund_credits", {
+      const { error: refundError } = await admin.rpc("refund_credits", {
+        p_user_id: user.id,
         p_amount: creditCost,
         p_description: "Refund: empty AI response",
         p_reference_id: requestId,
@@ -95,7 +100,8 @@ Deno.serve(async (req) => {
     return json({ output, feature, request_id: requestId, credits_used: creditCost, credits_remaining: balance }, 200, origin);
   } catch (error) {
     console.error("AI generation request failed", error instanceof Error ? error.message : "unknown");
-    const { error: refundError } = await supabase.rpc("refund_credits", {
+    const { error: refundError } = await admin.rpc("refund_credits", {
+      p_user_id: user.id,
       p_amount: creditCost,
       p_description: "Refund: AI request exception",
       p_reference_id: requestId,
