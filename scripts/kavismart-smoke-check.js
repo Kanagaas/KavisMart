@@ -102,7 +102,7 @@ for (const [label,ok] of [
 
 const aiEdgeFunction = fs.existsSync('supabase/functions/ai-generate/index.ts') ? fs.readFileSync('supabase/functions/ai-generate/index.ts','utf8') : '';
 for (const [label,ok] of [
-  ['Supabase CLI AI function entrypoint includes atomic debit and refund',aiEdgeFunction.includes('consume_credits') && aiEdgeFunction.includes('refund_credits')]
+  ['Supabase CLI AI function entrypoint includes atomic debit and refund',aiEdgeFunction.includes('consume_credits') && aiEdgeFunction.includes('refund_credits') && aiEdgeFunction.includes('SUPABASE_SERVICE_ROLE_KEY') && aiEdgeFunction.includes('await admin.rpc(\"refund_credits\"')]
 ]) { console.log((ok?'PASS':'FAIL')+' '+label); if(!ok) failures++; }
 
 const razorpayCreate = fs.existsSync('supabase/functions/kas-create-razorpay-subscription/index.ts') ? fs.readFileSync('supabase/functions/kas-create-razorpay-subscription/index.ts','utf8') : '';
