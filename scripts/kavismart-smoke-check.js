@@ -102,8 +102,7 @@ for (const [label,ok] of [
 
 const aiEdgeFunction = fs.existsSync('supabase/functions/ai-generate/index.ts') ? fs.readFileSync('supabase/functions/ai-generate/index.ts','utf8') : '';
 for (const [label,ok] of [
-  ['Supabase CLI AI function entrypoint includes atomic debit and refund',aiEdgeFunction.includes('consume_credits') && aiEdgeFunction.includes('refund_credits')],
-  ['Studio invokes the matching ai-generate function slug',studioApp.includes("functions.invoke('ai-generate'")]
+  ['Supabase CLI AI function entrypoint includes atomic debit and refund',aiEdgeFunction.includes('consume_credits') && aiEdgeFunction.includes('refund_credits')]
 ]) { console.log((ok?'PASS':'FAIL')+' '+label); if(!ok) failures++; }
 
 const razorpayCreate = fs.existsSync('supabase/functions/kas-create-razorpay-subscription/index.ts') ? fs.readFileSync('supabase/functions/kas-create-razorpay-subscription/index.ts','utf8') : '';
@@ -127,6 +126,7 @@ const studioApp = fs.existsSync('apps/studio/index.html') ? fs.readFileSync('app
 for (const [label,ok] of [
   ['Studio loads its Supabase browser configuration',studioApp.includes('<script src="/supabase-config.js"></script>')],
   ['Studio invokes authenticated AI Edge Function',studioApp.includes("cloudClient.functions.invoke('ai-generate'")],
+  ['Studio invokes the matching ai-generate function slug',studioApp.includes("functions.invoke('ai-generate'")],
   ['Studio loads owner-scoped live AI credit balance',studioApp.includes("from('user_credits').select('credits')") && studioApp.includes('await loadCreditBalance()')]
 ]) { console.log((ok?'PASS':'FAIL')+' '+label); if(!ok) failures++; }
 
