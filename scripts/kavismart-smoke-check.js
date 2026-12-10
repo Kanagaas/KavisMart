@@ -115,5 +115,13 @@ if (creditsScript) {
   if(!ok){console.error(result.stderr||result.stdout);failures++;}
 } else { console.log('FAIL Credits dashboard module script exists'); failures++; }
 
+
+const studioApp = fs.existsSync('apps/studio/index.html') ? fs.readFileSync('apps/studio/index.html','utf8') : '';
+for (const [label,ok] of [
+  ['Studio loads its Supabase browser configuration',studioApp.includes('<script src="/supabase-config.js"></script>')],
+  ['Studio invokes authenticated AI Edge Function',studioApp.includes("cloudClient.functions.invoke('ai-generate'")],
+  ['Studio loads owner-scoped live AI credit balance',studioApp.includes("from('user_credits').select('credits')") && studioApp.includes('await loadCreditBalance()')]
+]) { console.log((ok?'PASS':'FAIL')+' '+label); if(!ok) failures++; }
+
 console.log('\nStatic and mocked endpoint checks only: does not verify live Stripe, Resend, Supabase, R2, RLS or browser behavior.');
 process.exitCode=failures?1:0;
