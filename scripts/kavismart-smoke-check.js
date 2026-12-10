@@ -109,6 +109,7 @@ const razorpayCreate = fs.existsSync('supabase/functions/kas-create-razorpay-sub
 for (const [label,ok] of [
   ['Razorpay preview checkout requires test API key',razorpayCreate.includes('keyId.startsWith("rzp_test_")')],
   ['Studio account links to credits dashboard',fs.existsSync('apps/studio/account.html') && fs.readFileSync('apps/studio/account.html','utf8').includes('./credits.html')],
+  ['Credits dashboard is marked noindex',fs.existsSync('apps/studio/credits.html') && fs.readFileSync('apps/studio/credits.html','utf8').includes('name="robots" content="noindex,nofollow"')],
   ['Credits dashboard uses owner-filtered credit queries',fs.existsSync('apps/studio/credits.html') && ['user_credits','credit_transactions','subscriptions'].every(name=>fs.readFileSync('apps/studio/credits.html','utf8').includes(name)) && (fs.readFileSync('apps/studio/credits.html','utf8').match(/\.eq\("user_id",userId\)/g)||[]).length===3]
 ]) { console.log((ok?'PASS':'FAIL')+' '+label); if(!ok) failures++; }
 
