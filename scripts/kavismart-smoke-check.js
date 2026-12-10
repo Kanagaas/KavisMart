@@ -90,5 +90,30 @@ const adminTest=spawnSync(process.execPath,['scripts/test-admin-api.mjs'],{encod
 console.log((adminTest.status===0?'PASS':'FAIL')+' admin API authorization integration tests');
 if(adminTest.stdout) console.log(adminTest.stdout.trim());
 if(adminTest.status!==0){console.error(adminTest.stderr||adminTest.stdout);failures++;}
+
+const aiFunction = fs.existsSync('index.ts') ? fs.readFileSync('index.ts','utf8') : '';
+for (const [label,ok] of [
+  ['AI endpoint reserves credits before model request',aiFunction.indexOf('supabase.rpc("consume_credits"') >= 0 && aiFunction.indexOf('consume_credits') < aiFunction.indexOf('https://api.openai.com/v1/responses')],
+  ['AI endpoint refunds failed provider requests',aiFunction.includes('supabase.rpc("refund_credits"')],
+  ['AI endpoint restricts CORS to configured KavisMart origins',aiFunction.includes('https://studio.kavismart.com') && aiFunction.includes('ALLOWED_ORIGINS.has(origin)')],
+  ['AI endpoint returns credit usage metadata',aiFunction.includes('credits_used: creditCost') && aiFunction.includes('credits_remaining: balance')]
+]) { console.log((ok?'PASS':'FAIL')+' '+label); if(!ok) failures++; }
+
+const razorpayCreate = fs.existsSync('supabase/functions/kas-create-razorpay-subscription/index.ts') ? fs.readFileSync('supabase/functions/kas-create-razorpay-subscription/index.ts','utf8') : '';
+for (const [label,ok] of [
+  ['Razorpay preview checkout requires test API key',razorpayCreate.includes('keyId.startsWith("rzp_test_")')],
+  ['Studio account links to credits dashboard',fs.existsSync('apps/studio/account.html') && fs.readFileSync('apps/studio/account.html','utf8').includes('./credits.html')],
+  ['Credits dashboard uses owner-filtered credit queries',fs.existsSync('apps/studio/credits.html') && ['user_credits','credit_transactions','subscriptions'].every(name=>fs.readFileSync('apps/studio/credits.html','utf8').includes(name)) && (fs.readFileSync('apps/studio/credits.html','utf8').match(/\.eq\("user_id",userId\)/g)||[]).length===3]
+]) { console.log((ok?'PASS':'FAIL')+' '+label); if(!ok) failures++; }
+
+const creditsPage = fs.existsSync('apps/studio/credits.html') ? fs.readFileSync('apps/studio/credits.html','utf8') : '';
+const creditsScript = creditsPage.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+if (creditsScript) {
+  const result = spawnSync(process.execPath,['--input-type=module','--check'],{input:creditsScript[1],encoding:'utf8'});
+  const ok=result.status===0;
+  console.log((ok?'PASS':'FAIL')+' Credits dashboard module JavaScript syntax');
+  if(!ok){console.error(result.stderr||result.stdout);failures++;}
+} else { console.log('FAIL Credits dashboard module script exists'); failures++; }
+
 console.log('\nStatic and mocked endpoint checks only: does not verify live Stripe, Resend, Supabase, R2, RLS or browser behavior.');
 process.exitCode=failures?1:0;
