@@ -107,7 +107,7 @@ for (const [label,ok] of [
 ]) { console.log((ok?'PASS':'FAIL')+' '+label); if(!ok) failures++; }
 
 const creditsPage = fs.existsSync('apps/studio/credits.html') ? fs.readFileSync('apps/studio/credits.html','utf8') : '';
-const creditsScript = creditsPage.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+const creditsScript = creditsPage.match(/<script type="module">([\s\S]*?)<\/script>/);
 if (creditsScript) {
   const result = spawnSync(process.execPath,['--input-type=module','--check'],{input:creditsScript[1],encoding:'utf8'});
   const ok=result.status===0;
