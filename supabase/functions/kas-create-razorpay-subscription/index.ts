@@ -7,7 +7,7 @@ Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return json({error:"Method not allowed."},405);
  const url=Deno.env.get("SUPABASE_URL"),service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),keyId=Deno.env.get("RAZORPAY_KEY_ID"),keySecret=Deno.env.get("RAZORPAY_KEY_SECRET");
- if(!url||!service||!keyId||!keySecret)return json({error:"Razorpay test credentials are not configured."},503);
+ if(!url||!service||!keyId||!keySecret||!keyId.startsWith("rzp_test_"))return json({error:"Razorpay test credentials are not configured. Live keys are disabled in this preview flow."},503);
  const token=(req.headers.get("authorization")||"").replace(/^Bearer\\s+/i,"");if(!token)return json({error:"Sign in first."},401);
  const sb=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
  const {data:auth,error:authErr}=await sb.auth.getUser(token);if(authErr||!auth.user)return json({error:"Invalid session."},401);
