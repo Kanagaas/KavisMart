@@ -45,7 +45,7 @@ export async function onRequest({ request, env }) {
   if (!supabaseUrl || !publishableKey) {
     return response({ error: "Authentication API is not configured." }, 503, origin);
   }
-  const match = (request.headers.get("authorization") || "").match(/^Bearer\\s+(.+)$/i);
+  const match = (request.headers.get("authorization") || "").match(/^Bearer\s+(.+)$/i);
   if (!match) return response({ error: "Authentication required." }, 401, origin);
 
   let authResponse;
