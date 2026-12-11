@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 
 const base = process.env.APP_BASE_URL || "http://127.0.0.1:8788";
 const endpoint = new URL("/api/me", base);
@@ -22,7 +23,8 @@ async function invoke(request, overrides = {}) {
     return new Response(JSON.stringify(mockUser), { status: 200, headers: { "content-type": "application/json" } });
   };
   try {
-    const { onRequest } = await import("../functions/api/me.js");
+    const source = await readFile(new URL("../functions/api/me.js", import.meta.url), "utf8");
+    const { onRequest } = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
     const response = await onRequest({ request, env: overrides.env || env });
     return { response, calls };
   } finally {
