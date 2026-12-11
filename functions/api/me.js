@@ -50,7 +50,7 @@ export async function onRequest({ request, env }) {
 
   let authResponse;
   try {
-    authResponse = await fetch(supabaseUrl.replace(/\\/$/, "") + "/auth/v1/user", {
+    authResponse = await fetch(supabaseUrl.replace(/\/$/, "") + "/auth/v1/user", {
       headers: {
         apikey: publishableKey,
         authorization: "Bearer " + match[1],
