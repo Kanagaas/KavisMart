@@ -65,8 +65,10 @@ try {
   assert.equal(result.response.status, 403, "untrusted browser origin must be rejected");
   assert.equal(result.calls.length, 0, "untrusted origin must not call Supabase");
 
-  result = await invoke(new Request(endpoint), { env: {} });
-  assert.equal(result.response.status, 503, "missing public configuration must fail closed");
+  result = await invoke(new Request(endpoint, {
+    headers: { authorization: "Bearer test-access-token" },
+  }), { env: {} });
+  assert.equal(result.response.status, 503, "missing public configuration must fail closed after token presence is established");
 
   console.log("PASS /api/me rejects missing and invalid sessions");
   console.log("PASS /api/me returns minimal verified user fields");
