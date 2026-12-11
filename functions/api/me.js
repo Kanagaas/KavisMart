@@ -40,13 +40,14 @@ export async function onRequest({ request, env }) {
   }
   if (request.method !== "GET") return response({ error: "Method not allowed." }, 405, origin);
 
+  const match = (request.headers.get("authorization") || "").match(/^Bearer\s+(.+)$/i);
+  if (!match) return response({ error: "Authentication required." }, 401, origin);
+
   const supabaseUrl = env.SUPABASE_URL;
   const publishableKey = env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY;
   if (!supabaseUrl || !publishableKey) {
     return response({ error: "Authentication API is not configured." }, 503, origin);
   }
-  const match = (request.headers.get("authorization") || "").match(/^Bearer\s+(.+)$/i);
-  if (!match) return response({ error: "Authentication required." }, 401, origin);
 
   let authResponse;
   try {
