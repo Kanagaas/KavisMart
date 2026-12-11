@@ -50,7 +50,7 @@ try {
   assert.equal(body.user.email, mockUser.email);
   assert.equal("app_metadata" in body.user, false, "private metadata must not be returned");
   assert.equal(result.calls.length, 1);
-  assert.match(result.calls[0].url, /\\/auth\\/v1\\/user$/);
+  assert.match(result.calls[0].url, /\/auth\/v1\/user$/);
   assert.equal(result.calls[0].options.headers.apikey, env.SUPABASE_PUBLISHABLE_KEY);
   assert.equal(result.calls[0].options.headers.authorization, "Bearer test-access-token");
   assert.equal(result.response.headers.get("cache-control"), "no-store, private");
