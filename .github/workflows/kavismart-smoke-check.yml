@@ -1,7 +1,7 @@
 name: KavisMart Smoke Checks
 on:
   push:
-    branches: [main, production-audit-upgrade, repair/frontend-home-audit, repair/frontend-responsive, repair/site-full-stack-20261201]
+    branches: [main, feature/app-auth-database-api-v1, production-audit-upgrade, repair/frontend-home-audit, repair/frontend-responsive, repair/site-full-stack-20261201]
   pull_request:
     branches: [main]
   workflow_dispatch:
