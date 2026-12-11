@@ -3,9 +3,10 @@ import { readFile } from "node:fs/promises";
 
 const base = process.env.APP_BASE_URL || "http://127.0.0.1:8788";
 const endpoint = new URL("/api/me", base);
+// Deterministic non-secret fixtures keep mocked auth tests independent of CI secrets.
 const env = {
-  SUPABASE_URL: process.env.SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY,
+  SUPABASE_URL: process.env.SUPABASE_URL || "https://supabase.example.test",
+  SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY || "sb_publishable_test_fixture",
 };
 const mockUser = {
   id: "11111111-1111-4111-8111-111111111111",
