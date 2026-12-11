@@ -16,3 +16,5 @@ jobs:
           node-version: '20'
       - name: Validate expected project structure and configuration
         run: node scripts/kavismart-smoke-check.js
+      - name: Test current-user API authorization
+        run: node scripts/test-app-auth-database-api.mjs
