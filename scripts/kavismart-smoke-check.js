@@ -90,5 +90,21 @@ const adminTest=spawnSync(process.execPath,['scripts/test-admin-api.mjs'],{encod
 console.log((adminTest.status===0?'PASS':'FAIL')+' admin API authorization integration tests');
 if(adminTest.stdout) console.log(adminTest.stdout.trim());
 if(adminTest.status!==0){console.error(adminTest.stderr||adminTest.stdout);failures++;}
+
+for (const file of ['tools/ebook-planner.html','tools/prompt-starter.html','tools/product-checklist.html']) {
+  const source=fs.readFileSync(file,'utf8');
+  const scripts=[...source.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(match=>match[1]);
+  const hasForm=/id="(?:planner|builder)"/.test(source);
+  const hasLocalFunction=/addEventListener|localStorage/.test(source);
+  console.log((scripts.length>0&&hasForm&&hasLocalFunction?'PASS':'FAIL')+' free tool interaction markup '+file);
+  if(!scripts.length||!hasForm||!hasLocalFunction) failures++;
+  for(let i=0;i<scripts.length;i++){
+    const result=spawnSync(process.execPath,['--check'],{input:scripts[i],encoding:'utf8'});
+    const ok=result.status===0;
+    console.log((ok?'PASS':'FAIL')+' inline JavaScript syntax '+file+' #'+(i+1));
+    if(!ok){console.error(result.stderr||result.stdout);failures++;}
+  }
+}
+
 console.log('\nStatic and mocked endpoint checks only: does not verify live Stripe, Resend, Supabase, R2, RLS or browser behavior.');
 process.exitCode=failures?1:0;
