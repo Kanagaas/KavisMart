@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const source=await readFile(new URL('../functions/api/analytics.js',import.meta.url),'utf8');
+const {onRequest}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const values=new Map(),writes=[];
+const env={ANALYTICS_KV:{async get(k){return values.get(k)||null;},async put(k,v,o){values.set(k,v);writes.push({k,v,o});}}};
+const call=(body,origin='https://kavismart.com',method='POST')=>onRequest({request:new Request('https://kavismart.com/api/analytics',{method,headers:{origin,'content-type':'application/json'},body:method==='POST'?JSON.stringify(body):undefined}),env});
+let r=await call({event:'plan_enquiry_click'});assert.equal(r.status,204);assert.equal(writes.length,1);assert.match(writes[0].k,/^aggregate:\d{4}-\d{2}-\d{2}:plan_enquiry_click$/);assert.equal(writes[0].o.expirationTtl,7776000);
+r=await call({event:'enquiry_email_prepare'});assert.equal(r.status,204);assert.equal(writes.length,2);
+r=await call({event:'unknown'});assert.equal(r.status,400);assert.equal(writes.length,2);
+r=await call({event:'plan_enquiry_click',email:'person@example.com'});assert.equal(r.status,400);
+r=await call({event:'plan_enquiry_click'},'https://evil.example');assert.equal(r.status,403);
+r=await call({},'https://kavismart.com','GET');assert.equal(r.status,405);
+r=await onRequest({request:new Request('https://kavismart.com/api/analytics',{method:'POST',headers:{origin:'https://kavismart.com','content-type':'application/json'},body:JSON.stringify({event:'plan_enquiry_click'})}),env:{}});assert.equal(r.status,503);
+console.log('PASS analytics accepts only approved anonymous events');
+console.log('PASS analytics rejects unknown events, PII fields and untrusted origins');
+console.log('PASS analytics aggregate retention is 90 days and missing KV fails closed');
