@@ -18,3 +18,7 @@ jobs:
         run: node scripts/kavismart-smoke-check.js
       - name: Test current-user API authorization
         run: node scripts/test-app-auth-database-api.mjs
+      - name: Test checkout API security
+        run: node scripts/test-checkout-security.mjs
+      - name: Test site phases 5–8
+        run: node scripts/test-site-phases-5-8.mjs
