@@ -6,7 +6,7 @@ const { onRequestPost } = await import("data:text/javascript;base64," + Buffer.f
 const baseEnv = {
   SITE_URL: "https://kavismart.com",
   STRIPE_SECRET_KEY: "sk_test_fixture_only",
-  STRIPE_PRICE_V2: "price_test_v2",
+  STRIPE_PRICE_V2: "price_testv2",
 };
 const originalFetch = globalThis.fetch;
 let calls = 0;
