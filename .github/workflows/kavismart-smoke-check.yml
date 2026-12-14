@@ -1,20 +1,24 @@
 name: KavisMart Smoke Checks
 on:
   push:
-    branches: [main, feature/app-auth-database-api-v1, production-audit-upgrade, repair/frontend-home-audit, repair/frontend-responsive, repair/site-full-stack-20261201]
+    branches: [main, feature/app-auth-database-api-v1, feature/site-phases-5-8-v2, production-audit-upgrade, repair/frontend-home-audit, repair/frontend-responsive, repair/site-full-stack-20261201]
   pull_request:
     branches: [main]
   workflow_dispatch:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Validate expected project structure and configuration
+      - name: Validate project structure and configuration
         run: node scripts/kavismart-smoke-check.js
       - name: Test current-user API authorization
         run: node scripts/test-app-auth-database-api.mjs
+      - name: Test optional analytics API
+        run: node scripts/test-analytics-api.mjs
+      - name: Test site release and performance budgets
+        run: node scripts/test-site-release.mjs
