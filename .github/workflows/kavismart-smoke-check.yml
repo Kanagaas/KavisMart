@@ -1,4 +1,12 @@
 name: KavisMart Smoke Checks
+
+# Keep checks read-only and cancel superseded runs for the same PR/ref.
+permissions:
+  contents: read
+
+concurrency:
+  group: kavismart-smoke-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 on:
   push:
     branches: [main, feature/app-auth-database-api-v1, feature/site-phases-5-8-v2, production-audit-upgrade, repair/frontend-home-audit, repair/frontend-responsive, repair/site-full-stack-20261201]
