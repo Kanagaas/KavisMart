@@ -1,13 +1,14 @@
 const EVENTS=new Set(['plan_enquiry_click','enquiry_email_prepare']);
 const ALLOWED_ORIGINS=new Set(['https://kavismart.com','https://www.kavismart.com','https://kavismart-preview.pages.dev']);
+function allowedOrigin(origin){if(ALLOWED_ORIGINS.has(origin))return true;try{const url=new URL(origin);return url.protocol==='https:'&&url.hostname.endsWith('.kavismart-preview.pages.dev');}catch{return false;}}
 function json(body,status,origin){
  const headers={'content-type':'application/json; charset=utf-8','cache-control':'no-store, private','x-content-type-options':'nosniff','vary':'Origin'};
- if(origin&&ALLOWED_ORIGINS.has(origin)){headers['access-control-allow-origin']=origin;headers['access-control-allow-methods']='POST, OPTIONS';headers['access-control-allow-headers']='content-type';}
+ if(origin&&allowedOrigin(origin)){headers['access-control-allow-origin']=origin;headers['access-control-allow-methods']='POST, OPTIONS';headers['access-control-allow-headers']='content-type';}
  return new Response(JSON.stringify(body),{status,headers});
 }
 export async function onRequest({request,env}){
  const origin=request.headers.get('origin')||'';
- if(!origin||!ALLOWED_ORIGINS.has(origin))return json({error:'Origin not allowed.'},403,'');
+ if(!origin||!allowedOrigin(origin))return json({error:'Origin not allowed.'},403,'');
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'access-control-allow-origin':origin,'access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'content-type','access-control-max-age':'600','vary':'Origin'});
  if(request.method!=='POST')return json({error:'Method not allowed.'},405,origin);
  if(!env.ANALYTICS_KV)return json({error:'Optional analytics is not enabled.'},503,origin);
