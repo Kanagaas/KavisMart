@@ -32,3 +32,5 @@ Scope: preview/source changes only. No production deployment or database migrati
 - Browser automation against `kavismart-preview.pages.dev` still observed an older deployed build during the audit. Do not treat that deployment as containing this branch's changes until the branch preview is published and re-tested.
 - Exact viewport measurements were not available from the browser automation; responsive containment is implemented in CSS but requires visual confirmation on real mobile widths.
 - No production files, live payments, customer records, DNS, or Supabase schema were changed.
+
+A prompt-builder inline JavaScript syntax issue found by CI was corrected on the branch; the next workflow run is the acceptance check for that fix.
