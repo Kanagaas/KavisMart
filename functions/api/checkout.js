@@ -26,6 +26,20 @@ function validSiteUrl(value) {
   }
 }
 
+function allowedRequestOrigin(origin, siteOrigin) {
+  if (!origin) return false;
+  const requestOrigin = validSiteUrl(origin + "/");
+  if (!requestOrigin) return false;
+  if (requestOrigin === siteOrigin) return true;
+  const a = new URL(requestOrigin).hostname;
+  const b = new URL(siteOrigin).hostname;
+  const productionPair = a !== b &&
+    [a, b].every(host => host === "kavismart.com" || host === "www.kavismart.com");
+  const previewPair = a.endsWith(".kavismart-preview.pages.dev") &&
+    b.endsWith(".kavismart-preview.pages.dev");
+  return productionPair || previewPair;
+}
+
 export async function onRequestPost({ request, env }) {
   const siteOrigin = validSiteUrl(env.SITE_URL || "");
   if (!env.STRIPE_SECRET_KEY || !siteOrigin) {
@@ -33,7 +47,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const origin = request.headers.get("origin");
-  if (origin && origin !== siteOrigin) return json({ error: "Request origin not allowed." }, 403);
+  if (!allowedRequestOrigin(origin, siteOrigin)) return json({ error: "Request origin not allowed." }, 403);
 
   if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) {
     return json({ error: "Content-Type must be application/json." }, 415);
