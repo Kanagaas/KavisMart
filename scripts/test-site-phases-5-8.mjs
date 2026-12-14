@@ -16,7 +16,7 @@ for (const [label, ok] of [
   ["HTML responses are not cached", /\/\*\.html[\s\S]*?no-store/i.test(headers)],
   ["CSS and JavaScript have bounded revalidation caching", /\/\*\.css[\s\S]*?max-age=3600/i.test(headers) && /\/\*\.js[\s\S]*?max-age=3600/i.test(headers)],
   ["analytics integration is included on key conversion pages", [homepage, products, marketplace, contact].every(page => page.includes("/scripts/kavismart-analytics.js"))],
-  ["analytics remains disabled until a valid measurement ID is configured", /if \(!\/^G-\[A-Z0-9\]/.test(analytics) && /content=\"\"/.test(homepage)],
+  ["analytics remains disabled until a valid measurement ID is configured", analytics.includes('if (!/^G-[A-Z0-9]{6,20}$/.test(measurementId)) return;') && /content=""/.test(homepage)],
   ["analytics consent is stored locally and rejects are respected", /localStorage\.getItem\(storageKey\)/.test(analytics) && /value === "denied"/.test(analytics)],
   ["ad storage and personalisation remain denied", /ad_storage:\s*"denied"/.test(analytics) && /ad_personalization:\s*"denied"/.test(analytics)],
   ["conversion events cover checkout, enquiries and creator tools", /checkout_start/.test(analytics) && /plan_enquiry_click/.test(analytics) && /free_tool_open/.test(analytics)],
