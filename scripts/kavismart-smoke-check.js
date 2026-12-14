@@ -94,7 +94,7 @@ if(adminTest.status!==0){console.error(adminTest.stderr||adminTest.stdout);failu
 for (const file of ['tools/ebook-planner.html','tools/prompt-starter.html','tools/product-checklist.html']) {
   const source=fs.readFileSync(file,'utf8');
   const scripts=source.split('<script>').slice(1).map(block=>block.split('</script>')[0]);
-  const hasForm=/id="(?:planner|builder)"/.test(source);
+  const hasForm=/id="(?:planner|builder|tasks)"/.test(source);
   const hasLocalFunction=/addEventListener|localStorage/.test(source);
   console.log((scripts.length>0&&hasForm&&hasLocalFunction?'PASS':'FAIL')+' free tool interaction markup '+file);
   if(!scripts.length||!hasForm||!hasLocalFunction) failures++;
