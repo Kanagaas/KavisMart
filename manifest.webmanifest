@@ -1,9 +1,17 @@
 {
-  "name": "KavisMart Creator Commerce Studio",
-  "short_name": "KavisMart Studio",
-  "start_url": "/studio.html",
+  "name": "KavisMart Creator Studio",
+  "short_name": "KavisMart",
+  "start_url": "/",
   "display": "standalone",
-  "background_color": "#041f18",
-  "theme_color": "#041f18",
-  "description": "Create ebooks and digital products, prepare listings and launch campaigns."
+  "background_color": "#070d18",
+  "theme_color": "#070d18",
+  "description": "Create and organize digital products with KavisMart.",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }

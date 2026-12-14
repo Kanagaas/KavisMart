@@ -8,7 +8,7 @@ const checks = [
   'apps/market/index.html','apps/market/account.html',
   'AUTOMATION/COMMAND_CENTER.md','PRODUCTION-AUDIT.md',
   'products.html','store-v4.css','store-v4.js','order-success.html','terms.html','privacy.html','refund-policy.html',
-  'functions/api/checkout.js','functions/api/stripe-webhook.js','functions/api/automation-admin.js','functions/download.js',
+  'functions/api/checkout.js','functions/api/stripe-webhook.js','functions/api/automation-admin.js','functions/api/me.js','functions/download.js',
   'supabase/migrations/202611250001_digital_orders.sql','supabase/migrations/202612010001_consolidate_duplicate_owner_policies.sql','DIGITAL-STORE-SETUP.md'
 ];
 let failures=0;
@@ -38,7 +38,7 @@ for(const [label,ok] of [
 for(const item of checks){const exists=fs.existsSync(path.resolve(process.cwd(),item));console.log((exists?'PASS':'FAIL')+' '+item);if(!exists)failures++;}
 const config=fs.existsSync('supabase-config.js')?fs.readFileSync('supabase-config.js','utf8'):'';
 if(config){const suspicious=/service[_-]?role|secret[_-]?key|sk-[A-Za-z0-9]{20,}/i.test(config);console.log((suspicious?'FAIL':'PASS')+' browser configuration secret-pattern scan');if(suspicious)failures++;console.log((/url:\s*"https:\/\//.test(config)?'PASS':'WARN')+' Supabase URL configured');console.log((/anonKey:\s*"sb_publishable_|anonKey:\s*"eyJ/.test(config)?'PASS':'WARN')+' publishable/anon key pattern');}
-for (const file of ['functions/api/checkout.js','functions/api/stripe-webhook.js','functions/api/automation-admin.js','functions/download.js','store-v4.js']) {
+for (const file of ['functions/api/checkout.js','functions/api/stripe-webhook.js','functions/api/automation-admin.js','functions/api/me.js','functions/download.js','store-v4.js']) {
   const source=fs.readFileSync(file,'utf8');
   const result=spawnSync(process.execPath,['--input-type=module','--check'],{input:source,encoding:'utf8'});
   const ok=result.status===0;
@@ -90,5 +90,21 @@ const adminTest=spawnSync(process.execPath,['scripts/test-admin-api.mjs'],{encod
 console.log((adminTest.status===0?'PASS':'FAIL')+' admin API authorization integration tests');
 if(adminTest.stdout) console.log(adminTest.stdout.trim());
 if(adminTest.status!==0){console.error(adminTest.stderr||adminTest.stdout);failures++;}
+
+for (const file of ['tools/ebook-planner.html','tools/prompt-starter.html','tools/product-checklist.html']) {
+  const source=fs.readFileSync(file,'utf8');
+  const scripts=source.split('<script>').slice(1).map(block=>block.split('</script>')[0]);
+  const hasForm=/id="(?:planner|builder|tasks)"/.test(source);
+  const hasLocalFunction=/addEventListener|localStorage/.test(source);
+  console.log((scripts.length>0&&hasForm&&hasLocalFunction?'PASS':'FAIL')+' free tool interaction markup '+file);
+  if(!scripts.length||!hasForm||!hasLocalFunction) failures++;
+  for(let i=0;i<scripts.length;i++){
+    const result=spawnSync(process.execPath,['--check'],{input:scripts[i],encoding:'utf8'});
+    const ok=result.status===0;
+    console.log((ok?'PASS':'FAIL')+' inline JavaScript syntax '+file+' #'+(i+1));
+    if(!ok){console.error(result.stderr||result.stdout);failures++;}
+  }
+}
+
 console.log('\nStatic and mocked endpoint checks only: does not verify live Stripe, Resend, Supabase, R2, RLS or browser behavior.');
 process.exitCode=failures?1:0;
