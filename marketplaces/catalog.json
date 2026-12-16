@@ -1,0 +1,125 @@
+{
+  "version": "1.0.0",
+  "status": "draft_only",
+  "brand": "KavisMart",
+  "currency": "USD",
+  "targetMarkets": [
+    "US",
+    "UK",
+    "CA",
+    "AU",
+    "IN"
+  ],
+  "products": [
+    {
+      "sku": "KM-DIGITAL-BUSINESS-PLAYBOOK",
+      "name": "AI Digital Business Playbook",
+      "type": "ebook_and_workbook",
+      "suggestedPrice": 9.99,
+      "assets": [
+        "AI_Digital_Business_Playbook.pdf",
+        "AI_Digital_Business_Playbook.docx",
+        "AI_Digital_Business_Playbook_Download.zip"
+      ],
+      "channels": [
+        "etsy",
+        "payhip",
+        "gumroad"
+      ],
+      "listingStatus": "prepared_not_published"
+    },
+    {
+      "sku": "KM-ETSY-SELLER-AI-TOOLKIT",
+      "name": "Etsy Seller AI Toolkit",
+      "type": "ebook_and_templates",
+      "suggestedPrice": 12.99,
+      "assets": [
+        "Etsy_Seller_AI_Toolkit.pdf",
+        "Etsy_Seller_AI_Toolkit.docx",
+        "Etsy_Seller_AI_Toolkit_Download.zip"
+      ],
+      "channels": [
+        "etsy",
+        "payhip",
+        "gumroad"
+      ],
+      "listingStatus": "prepared_not_published"
+    },
+    {
+      "sku": "KM-KDP-PUBLISHER-TOOLKIT",
+      "name": "KDP Publisher Toolkit",
+      "type": "ebook_and_workbook",
+      "suggestedPrice": 12.99,
+      "assets": [
+        "KDP_Publisher_Toolkit.pdf",
+        "KDP_Publisher_Toolkit.docx",
+        "KDP_Publisher_Toolkit_Download.zip"
+      ],
+      "channels": [
+        "etsy",
+        "payhip",
+        "gumroad"
+      ],
+      "listingStatus": "prepared_not_published"
+    },
+    {
+      "sku": "KM-DIGITAL-SELLER-BUNDLE",
+      "name": "Digital Seller Launch Bundle",
+      "type": "bundle",
+      "suggestedPrice": 29.99,
+      "assets": [
+        "Digital_Seller_Launch_Bundle.zip"
+      ],
+      "channels": [
+        "etsy",
+        "payhip",
+        "gumroad"
+      ],
+      "listingStatus": "prepared_not_published"
+    },
+    {
+      "sku": "KM-PROMPT-ENGINEERING-MASTERY",
+      "name": "Prompt Engineering Mastery",
+      "type": "ebook",
+      "suggestedPrice": null,
+      "existingAmazonAsin": "B0HNW3FVRH",
+      "channels": [
+        "amazon_kdp"
+      ],
+      "listingStatus": "existing_listing_verify_before_changes",
+      "notes": "Do not distribute the same digital ebook elsewhere until KDP Select enrollment/exclusivity is checked."
+    },
+    {
+      "sku": "KM-AI-PDF-STUDIO",
+      "name": "KavisMart AI PDF Studio",
+      "type": "saas",
+      "suggestedPriceMonthly": 5,
+      "channels": [
+        "appsumo"
+      ],
+      "listingStatus": "launch_readiness_only",
+      "notes": "Do not submit until stable production demo, support plan, terms and licence provisioning are verified."
+    },
+    {
+      "sku": "KM-DIGITAL-PRODUCT-FACTORY",
+      "name": "KavisMart Digital Product Factory",
+      "type": "saas",
+      "suggestedPriceMonthly": 9,
+      "channels": [
+        "appsumo"
+      ],
+      "listingStatus": "launch_readiness_only"
+    },
+    {
+      "sku": "KM-ETSY-SELLER-AI-STUDIO",
+      "name": "KavisMart Etsy Seller AI Studio",
+      "type": "saas",
+      "suggestedPriceMonthly": 9,
+      "channels": [
+        "appsumo"
+      ],
+      "listingStatus": "launch_readiness_only"
+    }
+  ],
+  "pricingNote": "All prices are proposals for seller review, not live prices. Check country-specific fees, taxes, FX and payout availability before listing."
+}
