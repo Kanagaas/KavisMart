@@ -12,6 +12,11 @@ Status: source deliverables created; production launch is NOT approved.
 - [x] Pricing hypothesis and revenue arithmetic documented.
 - [x] No payment secrets or credentials added.
 - [x] No live deployment or merge performed.
+- [x] Responsive sales-page preview created with checkout controls disabled.
+- [x] Repeatable Node.js source QA script added at `tests/validate-bundle.mjs`.
+
+## Existing KavisMart checkout boundary
+The current documented digital-store checkout supports legacy V2/V3 products (`v2`, `v3`, `bundle`) through `/api/checkout`; this new bundle has no verified SKU, price mapping, entitlement or secure download object yet. The existing checkout must not be reused by guessing a product ID. Keep the new page as a preview until a dedicated product record and server-side delivery flow are implemented and tested.
 
 ## Remaining tests / blockers
 - [ ] Export guides to final accessible PDF/EPUB/DOCX formats and proofread rendered output.
