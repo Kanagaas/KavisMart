@@ -23,8 +23,8 @@ export async function onRequestPost({ request, env }) {
   const form = new URLSearchParams();
   form.set("mode", "payment"); form.set("line_items[0][price]", priceId); form.set("line_items[0][quantity]", "1");
   form.set("billing_address_collection", "auto");
-  form.set("success_url", env.SITE_URL.replace(/\\/$/, "") + "/order-success.html?session_id={CHECKOUT_SESSION_ID}");
-  form.set("cancel_url", env.SITE_URL.replace(/\\/$/, "") + "/premium-ebooks.html?checkout=cancelled");
+  form.set("success_url", env.SITE_URL.replace(/\/$/, "") + "/order-success.html?session_id={CHECKOUT_SESSION_ID}");
+  form.set("cancel_url", env.SITE_URL.replace(/\/$/, "") + "/premium-ebooks.html?checkout=cancelled");
   form.set("metadata[product_id]", productId); form.set("allow_promotion_codes", "true");
   const result = await fetch("https://api.stripe.com/v1/checkout/sessions", { method: "POST", headers: { authorization: "Bearer " + env.STRIPE_SECRET_KEY, "content-type": "application/x-www-form-urlencoded" }, body: form });
   const data = await result.json().catch(() => ({}));
