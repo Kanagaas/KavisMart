@@ -1,0 +1,6 @@
+name = "kavismart-dpf-checkout"
+main = "src/index.js"
+compatibility_date = "2026-12-16"
+
+# Configure secrets with Wrangler secret put in a staging environment.
+# Never commit .dev.vars or credential values.
