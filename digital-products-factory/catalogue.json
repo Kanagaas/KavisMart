@@ -1,0 +1,46 @@
+{
+  "currency": "USD",
+  "products": [
+    {
+      "sku": "KM-DPF-PLAYBOOK",
+      "name": "AI Digital Business Playbook",
+      "price_cents": 1200,
+      "kind": "one_time",
+      "files": [
+        "PDF",
+        "DOCX"
+      ]
+    },
+    {
+      "sku": "KM-ETSY-TOOLKIT",
+      "name": "Etsy Seller AI Toolkit",
+      "price_cents": 1900,
+      "kind": "one_time",
+      "files": [
+        "PDF",
+        "DOCX"
+      ]
+    },
+    {
+      "sku": "KM-KDP-TOOLKIT",
+      "name": "KDP Publisher Toolkit",
+      "price_cents": 2900,
+      "kind": "one_time",
+      "files": [
+        "PDF",
+        "DOCX"
+      ]
+    },
+    {
+      "sku": "KM-DIGITAL-BUNDLE",
+      "name": "Digital Seller Launch Bundle",
+      "price_cents": 4900,
+      "kind": "bundle",
+      "includes": [
+        "KM-DPF-PLAYBOOK",
+        "KM-ETSY-TOOLKIT",
+        "KM-KDP-TOOLKIT"
+      ]
+    }
+  ]
+}
