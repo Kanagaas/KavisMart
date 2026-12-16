@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>KavisMart Marketplace Connection</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#071426;color:#eaf4ff}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
+    main{max-width:560px;width:100%;padding:32px;border:1px solid #1c4264;border-radius:22px;background:linear-gradient(145deg,#0d2743,#071426)}
+    h1{font-size:1.6rem;margin:0 0 12px}p{line-height:1.6;color:#b9cee1}
+    a{color:#66d8f4}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Marketplace connection response received</h1>
+    <p id="status">Checking the connection result…</p>
+    <p><a href="https://kavismart.com/">Return to KavisMart</a></p>
+  </main>
+  <script>
+    const channel = new URLSearchParams(location.search).get("channel");
+    document.getElementById("status").textContent =
+      channel === "etsy"
+        ? "Etsy authorization completed. The encrypted connection is stored server-side. Listing publication remains disabled."
+        : "No marketplace connection was changed.";
+  </script>
+</body>
+</html>
