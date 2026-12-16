@@ -1,0 +1,30 @@
+{
+  "sku": "KM-DPF-PLAYBOOK-V2-2026",
+  "slug": "ai-digital-product-business-playbook",
+  "title": "AI Digital Product Business Playbook",
+  "version": "2.0.0",
+  "status": "draft",
+  "formats": [
+    "pdf",
+    "docx",
+    "epub",
+    "zip"
+  ],
+  "markets": [
+    "US",
+    "UK",
+    "CA",
+    "AU",
+    "IN"
+  ],
+  "currencies": [
+    "USD",
+    "INR"
+  ],
+  "price_test": {
+    "USD": "9-19",
+    "INR": "499-999"
+  },
+  "delivery": "private-download",
+  "qa_status": "generated-automated-checks-passed-manual-reader-review-pending"
+}
