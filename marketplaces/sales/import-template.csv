@@ -1,0 +1,7 @@
+marketplace,external_event_id,external_order_id,product_sku,external_product_id,event_type,currency,gross_minor,fee_minor,net_minor,occurred_at,source_reference
+etsy,,,,,paid,USD,,,,,
+payhip,,,,,paid,USD,,,,,
+gumroad,,,,,paid,USD,,,,,
+amazon_kdp,,,,,royalty,USD,,,,,
+creative_market,,,,,royalty,USD,,,,,
+appsumo,,,,,sale,USD,,,,,
