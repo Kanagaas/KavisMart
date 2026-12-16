@@ -32,3 +32,10 @@
 - No browser end-to-end or webhook integration tests were run.
 - Editorial review and final legal/policy review remain pending.
 - No deployment, merge or publication performed.
+
+## Execution evidence
+- [x] GitHub branch and integration files verified after commit.
+- [x] Static regression test script added at `scripts/test-premium-ebook-integration.mjs`.
+- [x] Existing smoke workflow updated to include this staging branch and the new test.
+- [ ] GitHub Actions run: no run record was returned for the latest branch commit at the time of this report; do not mark CI as passed.
+- [ ] Browser checkout, webhook, email and private R2 download tests require configured staging services and test credentials.
