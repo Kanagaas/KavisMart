@@ -1,0 +1,51 @@
+{
+  "status": "source_assets_available_for_packaging; visual_listing_assets_not_yet_created",
+  "sourceBundle": "KavisMart_7Day_Digital_Business_Launch.zip",
+  "products": [
+    {
+      "sku": "KM-DIGITAL-BUSINESS-PLAYBOOK",
+      "files": [
+        "01_Products/AI_Digital_Business_Playbook.pdf",
+        "01_Products/AI_Digital_Business_Playbook.docx",
+        "01_Products/AI_Digital_Business_Playbook_Download.zip"
+      ]
+    },
+    {
+      "sku": "KM-ETSY-SELLER-AI-TOOLKIT",
+      "files": [
+        "01_Products/Etsy_Seller_AI_Toolkit.pdf",
+        "01_Products/Etsy_Seller_AI_Toolkit.docx",
+        "01_Products/Etsy_Seller_AI_Toolkit_Download.zip"
+      ]
+    },
+    {
+      "sku": "KM-KDP-PUBLISHER-TOOLKIT",
+      "files": [
+        "01_Products/KDP_Publisher_Toolkit.pdf",
+        "01_Products/KDP_Publisher_Toolkit.docx",
+        "01_Products/KDP_Publisher_Toolkit_Download.zip"
+      ]
+    },
+    {
+      "sku": "KM-DIGITAL-SELLER-BUNDLE",
+      "files": [
+        "01_Products/Digital_Seller_Launch_Bundle.zip"
+      ]
+    }
+  ],
+  "listingVisualsRequired": [
+    "square-cover-2000x2000",
+    "etsy-listing-gallery-2000x1500",
+    "gumroad-cover-1280x720",
+    "payhip-cover-1600x900",
+    "pinterest-pin-1000x1500",
+    "social-square-1080x1080"
+  ],
+  "rightsChecklist": [
+    "original KM artwork",
+    "commercial font licence",
+    "commercial mockup licence",
+    "no unlicensed third-party template redistribution"
+  ],
+  "note": "The downloadable source packages are in the previously generated launch bundle. This manifest does not claim that marketplace gallery images have been created or uploaded."
+}
