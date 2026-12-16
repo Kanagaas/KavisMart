@@ -1,0 +1,32 @@
+Template,Field,Prompt_or_Instruction
+Customer Interview,Customer segment,Who are you trying to help?
+Customer Interview,Recent problem,Describe the last time this happened.
+Customer Interview,Current workaround,What do you do today?
+Customer Interview,Cost of problem,What time or money does this consume?
+Offer Canvas,Audience,One specific buyer group
+Offer Canvas,Problem,One urgent problem
+Offer Canvas,Outcome,Measurable result the buyer wants
+Offer Canvas,Deliverables,Exact files or services included
+Offer Canvas,Exclusions,What is not included
+Offer Canvas,Price,Test price in USD
+Offer Canvas,Proof,Evidence supporting the offer
+Product QA,File opens,Test PDF and editable files on mobile and desktop
+Product QA,Accuracy,Fact-check claims and links
+Product QA,License,Confirm all fonts images and assets are licensed
+Product QA,Accessibility,Check headings contrast and readable type
+Product QA,Delivery,Test purchase entitlement and download
+Listing QA,Title,Clear buyer outcome and product format
+Listing QA,Description,Contents requirements and limitations
+Listing QA,Preview,Images accurately represent the actual files
+Listing QA,Support,Publish contact and response expectations
+Launch KPI,Visitors,Unique product page visitors
+Launch KPI,Checkout starts,Number of initiated checkouts
+Launch KPI,Purchases,Paid completed orders
+Launch KPI,Refunds,Refund count and amount
+Launch KPI,Fees,Payment and platform fees
+Launch KPI,Net revenue,Gross receipts minus refunds and fees
+Content Planner,Date,Planned publication date
+Content Planner,Channel,Instagram Pinterest LinkedIn or email
+Content Planner,Pillar,Teach demonstrate answer objection or process
+Content Planner,Hook,Specific audience problem
+Content Planner,CTA,One next step
