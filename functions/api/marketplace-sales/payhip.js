@@ -54,12 +54,8 @@ export async function onRequestPost({ request, env }) {
 
   const suppliedSignature = String(event.signature || "").toLowerCase();
   const expectedSignature = await sha256(env.PAYHIP_API_KEY);
-  if (!suppliedSignature || suppliedSignature.length !== expectedSignature.length ||
-      !crypto.subtle.timingSafeEqual) {
-    // Workers runtimes do not expose timingSafeEqual consistently; compare fixed-length digests below.
-    if (!suppliedSignature || suppliedSignature.length !== expectedSignature.length) {
-      return json({ error: "Invalid signature." }, 401);
-    }
+  if (!/^[a-f0-9]{64}$/.test(suppliedSignature) || suppliedSignature.length !== expectedSignature.length) {
+    return json({ error: "Invalid signature." }, 401);
   }
   let mismatch = 0;
   for (let i = 0; i < expectedSignature.length; i++) {
@@ -95,7 +91,7 @@ export async function onRequestPost({ request, env }) {
     gross_minor: eventType === "refunded" ? -Math.abs(gross) : gross,
     fee_minor: fee,
     net_minor: eventType === "refunded" ? -Math.abs(gross) + fee : gross - fee,
-    occurred_at: Number.isFinite(Number(event.created_at)) ? new Date(Number(event.created_at) * 1000).toISOString() : new Date().toISOString(),
+    occurred_at: Number.isFinite(Number(event.created_at || event.date_subscription_started || event.date_subscription_deleted)) ? new Date(Number(event.created_at) * 1000).toISOString() : new Date().toISOString(),
     source_reference: "payhip_webhook",
     payload_hash: payloadHash
   }));
