@@ -1,0 +1,122 @@
+[
+  {
+    "volume": 1,
+    "slug": "ai-digital-product-business-playbook",
+    "title": "The AI Digital Product Business Playbook",
+    "formats": [
+      "PDF",
+      "DOCX",
+      "EPUB",
+      "Markdown"
+    ],
+    "suggested_usd": 19
+  },
+  {
+    "volume": 2,
+    "slug": "ai-ebook-creation-studio",
+    "title": "AI eBook Creation Studio",
+    "formats": [
+      "PDF",
+      "DOCX",
+      "EPUB",
+      "Markdown"
+    ],
+    "suggested_usd": 17
+  },
+  {
+    "volume": 3,
+    "slug": "etsy-seller-ai-growth-toolkit",
+    "title": "The Etsy Seller AI Growth Toolkit",
+    "formats": [
+      "PDF",
+      "DOCX",
+      "EPUB",
+      "Markdown"
+    ],
+    "suggested_usd": 19
+  },
+  {
+    "volume": 4,
+    "slug": "ai-prompt-engineering-for-creators",
+    "title": "AI Prompt Engineering for Digital Creators",
+    "formats": [
+      "PDF",
+      "DOCX",
+      "EPUB",
+      "Markdown"
+    ],
+    "suggested_usd": 15
+  },
+  {
+    "volume": 5,
+    "slug": "digital-product-launch-in-7-days",
+    "title": "The 7-Day Digital Product Launch Sprint",
+    "formats": [
+      "PDF",
+      "DOCX",
+      "EPUB",
+      "Markdown"
+    ],
+    "suggested_usd": 19
+  },
+  {
+    "volume": 6,
+    "slug": "solo-founder-ai-business-systems",
+    "title": "The Solo Founder’s AI Business Systems Manual",
+    "formats": [
+      "PDF",
+      "DOCX",
+      "EPUB",
+      "Markdown"
+    ],
+    "suggested_usd": 19
+  },
+  {
+    "volume": 7,
+    "slug": "digital-product-pricing-and-bundling",
+    "title": "Digital Product Pricing & Bundling Strategy",
+    "formats": [
+      "PDF",
+      "DOCX",
+      "EPUB",
+      "Markdown"
+    ],
+    "suggested_usd": 17
+  },
+  {
+    "volume": 8,
+    "slug": "ai-content-marketing-for-creators",
+    "title": "AI Content Marketing for Digital Product Creators",
+    "formats": [
+      "PDF",
+      "DOCX",
+      "EPUB",
+      "Markdown"
+    ],
+    "suggested_usd": 19
+  },
+  {
+    "volume": 9,
+    "slug": "kdp-publishing-workflow",
+    "title": "The Independent KDP Publishing Workflow",
+    "formats": [
+      "PDF",
+      "DOCX",
+      "EPUB",
+      "Markdown"
+    ],
+    "suggested_usd": 19
+  },
+  {
+    "volume": 10,
+    "slug": "digital-product-customer-experience",
+    "title": "The Digital Product Customer Experience Handbook",
+    "formats": [
+      "PDF",
+      "DOCX",
+      "EPUB",
+      "Markdown"
+    ],
+    "suggested_usd": 17
+  }
+]
