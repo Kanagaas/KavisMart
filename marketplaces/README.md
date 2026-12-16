@@ -55,6 +55,27 @@ The original generated bundle is maintained as a separate deliverable; this bran
 
 ## Required environment configuration
 
+Cloudflare Pages Functions secrets/bindings (set only after review and approval):
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY` — used only to validate the signed-in KavisMart user for Etsy OAuth routes
+- `SUPABASE_SERVICE_ROLE_KEY` — server-side only, never expose in browser code
+- `MARKETPLACE_OAUTH_KV` — Cloudflare KV binding for short-lived OAuth state and encrypted marketplace tokens
+- `MARKETPLACE_TOKEN_ENCRYPTION_KEY` — base64-encoded 32-byte AES-GCM key; generate and store securely
+- `ETSY_API_KEYSTRING` — Etsy app keystring / OAuth client ID
+- `ETSY_SHARED_SECRET` — Etsy API shared secret; reserved for authenticated Etsy API requests
+- `ETSY_REDIRECT_URI` — exact callback URL: `https://<approved-host>/api/marketplace-connections/etsy/callback`
+- `SITE_URL` — exact origin for the environment being tested
+- `PAYHIP_API_KEY` — used only to validate Payhip webhook signatures
+
+Etsy OAuth routes:
+- `POST /api/marketplace-connections/etsy/start` — requires a signed-in KavisMart user and returns an Etsy authorization URL.
+- `GET /api/marketplace-connections/etsy/callback` — validates one-time state, exchanges the code using PKCE, encrypts tokens with AES-GCM and stores them server-side.
+- `GET /api/marketplace-connections/etsy/status` — returns connection status only; never returns tokens.
+- `POST /api/marketplace-connections/etsy/disconnect` — deletes the encrypted token for the authenticated user.
+
+The Etsy Seller App must be registered and the exact callback URI added in the Etsy Developer Portal before this flow can be used. Token refresh and Etsy listing/order API operations are a follow-on implementation after the app credentials and seller authorization have been verified.
+
 Cloudflare Pages Functions secrets (set only after review and approval):
 
 - `SUPABASE_URL`
