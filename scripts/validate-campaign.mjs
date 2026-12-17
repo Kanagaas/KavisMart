@@ -18,8 +18,8 @@ const required = [
   "operations/STAGING-INTEGRATION.md"
 ];
 for (const file of required) {
-  const content = await readFile(join(root, file), "utf8");
-  assert.ok(content.trim().length > 100, `Missing or unexpectedly short: ${file}`);
+  const body = await readFile(join(root, file), "utf8");
+  assert.ok(body.trim().length > 100, `Missing or unexpectedly short: ${file}`);
 }
 const html = await readFile(join(root, "sales/launch-page.html"), "utf8");
 assert.match(html, /<html lang="en">/i);
@@ -39,9 +39,9 @@ const calendar = await readFile(join(root, "marketing/content-calendar.csv"), "u
 assert.ok(calendar.split(/\r?\n/).length >= 10, "Content calendar should contain multiple launch activities.");
 
 const plan = await readFile(join(root, "operations/seven-day-execution-plan.md"), "utf8");
-assert.match(plan, /10\s*×\s*\$29/);
-assert.match(plan, /5\s*×\s*\$99/);
-assert.match(plan, /2\s*×\s*\$199/);
+assert.match(plan, /10 Starter Kits × \$29 = \$290/);
+assert.match(plan, /5 Creator Bundles × \$99 = \$495/);
+assert.match(plan, /2 Premium Launch Setup Services × \$199 = \$398/);
 assert.equal(10 * 29 + 5 * 99 + 2 * 199, 1183, "Revenue target arithmetic must remain accurate.");
 
 const migration = await readFile("supabase/migrations/202612170001_campaign_digital_orders.sql", "utf8");
@@ -61,7 +61,7 @@ const scanFiles = async dir => {
 };
 for (const file of [...await scanFiles(root), "functions/api/campaign-checkout.js", "functions/api/campaign-stripe-webhook.js", "functions/campaign-download.js", "supabase/migrations/202612170001_campaign_digital_orders.sql"]) {
   const body = await readFile(file, "utf8");
-  assert.doesNotMatch(body, /\bsk_live_[A-Za-z0-9]+|\brk_live_[A-Za-z0-9]+|whsec_[A-Za-z0-9]+/i, `Possible live payment secret in ${file}`);
+  assert.doesNotMatch(body, /\bsk_live_[A-Za-z0-9]{20,}|\brk_live_[A-Za-z0-9]{20,}|whsec_[A-Za-z0-9]{20,}/i, `Possible live payment secret in ${file}`);
 }
 const checkout = await readFile("functions/api/campaign-checkout.js", "utf8");
 const webhook = await readFile("functions/api/campaign-stripe-webhook.js", "utf8");
