@@ -14,7 +14,8 @@ const required = [
   "marketing/launch-copy.md",
   "marketing/content-calendar.csv",
   "operations/seven-day-execution-plan.md",
-  "operations/qa-and-release-checklist.md"
+  "operations/qa-and-release-checklist.md",
+  "operations/STAGING-INTEGRATION.md"
 ];
 for (const file of required) {
   const content = await readFile(join(root, file), "utf8");
@@ -41,7 +42,12 @@ const plan = await readFile(join(root, "operations/seven-day-execution-plan.md")
 assert.match(plan, /10\s*×\s*\$29/);
 assert.match(plan, /5\s*×\s*\$99/);
 assert.match(plan, /2\s*×\s*\$199/);
-assert.equal(10*29 + 5*99 + 2*199, 1183, "Revenue target arithmetic must remain accurate.");
+assert.equal(10 * 29 + 5 * 99 + 2 * 199, 1183, "Revenue target arithmetic must remain accurate.");
+
+const migration = await readFile("supabase/migrations/202612170001_campaign_digital_orders.sql", "utf8");
+assert.match(migration, /enable row level security/i);
+assert.match(migration, /revoke all on table public\.campaign_digital_orders from anon, authenticated/i);
+assert.match(migration, /grant select, insert, update on table public\.campaign_digital_orders to service_role/i);
 
 const scanFiles = async dir => {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -53,8 +59,17 @@ const scanFiles = async dir => {
   }
   return files;
 };
-for (const file of await scanFiles(root)) {
+for (const file of [...await scanFiles(root), "functions/api/campaign-checkout.js", "functions/api/campaign-stripe-webhook.js", "functions/campaign-download.js", "supabase/migrations/202612170001_campaign_digital_orders.sql"]) {
   const body = await readFile(file, "utf8");
   assert.doesNotMatch(body, /\bsk_live_[A-Za-z0-9]+|\brk_live_[A-Za-z0-9]+|whsec_[A-Za-z0-9]+/i, `Possible live payment secret in ${file}`);
 }
-console.log("Campaign QA passed: required assets, HTML, offer prices, 100 prompts, calendar, revenue arithmetic and secret scan.");
+const checkout = await readFile("functions/api/campaign-checkout.js", "utf8");
+const webhook = await readFile("functions/api/campaign-stripe-webhook.js", "utf8");
+const download = await readFile("functions/campaign-download.js", "utf8");
+assert.match(checkout, /startsWith\("sk_test_"\)/);
+assert.match(checkout, /session\.livemode !== false/);
+assert.match(webhook, /stripe-signature/);
+assert.match(webhook, /session\.payment_status !== "paid"/);
+assert.match(download, /CAMPAIGN_PRODUCTS_BUCKET/);
+assert.match(download, /campaign_digital_orders/);
+console.log("Campaign QA passed: assets, HTML, pricing, 100 prompts, revenue math, RLS migration, test-mode guards, webhook verification and private download checks.");
