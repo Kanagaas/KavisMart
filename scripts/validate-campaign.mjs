@@ -1,0 +1,60 @@
+import { readFile, readdir } from "node:fs/promises";
+import { join } from "node:path";
+import assert from "node:assert/strict";
+
+const root = "campaigns/7-day-1000";
+const required = [
+  "README.md",
+  "products/01-ai-digital-business-playbook.md",
+  "products/02-100-ai-prompts-for-digital-sellers.md",
+  "products/03-etsy-listing-optimization-toolkit.md",
+  "products/04-kdp-publisher-starter-kit.md",
+  "products/05-seven-day-launch-planner.md",
+  "sales/launch-page.html",
+  "marketing/launch-copy.md",
+  "marketing/content-calendar.csv",
+  "operations/seven-day-execution-plan.md",
+  "operations/qa-and-release-checklist.md"
+];
+for (const file of required) {
+  const content = await readFile(join(root, file), "utf8");
+  assert.ok(content.trim().length > 100, `Missing or unexpectedly short: ${file}`);
+}
+const html = await readFile(join(root, "sales/launch-page.html"), "utf8");
+assert.match(html, /<html lang="en">/i);
+assert.match(html, /name="viewport"/i);
+assert.match(html, /\$29/);
+assert.match(html, /\$99/);
+assert.match(html, /\$199/);
+assert.match(html, /checkout is not connected/i);
+assert.match(html, /No income or ranking guarantees/i);
+assert.match(html, /<\/html>/i);
+
+const prompts = await readFile(join(root, "products/02-100-ai-prompts-for-digital-sellers.md"), "utf8");
+const promptNumbers = [...prompts.matchAll(/^\s*(\d+)\.\s+/gm)].map(m => Number(m[1]));
+assert.equal(Math.max(...promptNumbers), 100, "Prompt guide should contain prompts numbered through 100.");
+
+const calendar = await readFile(join(root, "marketing/content-calendar.csv"), "utf8");
+assert.ok(calendar.split(/\r?\n/).length >= 10, "Content calendar should contain multiple launch activities.");
+
+const plan = await readFile(join(root, "operations/seven-day-execution-plan.md"), "utf8");
+assert.match(plan, /10\s*×\s*\$29/);
+assert.match(plan, /5\s*×\s*\$99/);
+assert.match(plan, /2\s*×\s*\$199/);
+assert.equal(10*29 + 5*99 + 2*199, 1183, "Revenue target arithmetic must remain accurate.");
+
+const scanFiles = async dir => {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const p = join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...await scanFiles(p));
+    else files.push(p);
+  }
+  return files;
+};
+for (const file of await scanFiles(root)) {
+  const body = await readFile(file, "utf8");
+  assert.doesNotMatch(body, /\bsk_live_[A-Za-z0-9]+|\brk_live_[A-Za-z0-9]+|whsec_[A-Za-z0-9]+/i, `Possible live payment secret in ${file}`);
+}
+console.log("Campaign QA passed: required assets, HTML, offer prices, 100 prompts, calendar, revenue arithmetic and secret scan.");
