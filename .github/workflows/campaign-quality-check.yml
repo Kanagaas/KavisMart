@@ -5,12 +5,18 @@ on:
       - campaign/7-day-1000-usd-launch
     paths:
       - "campaigns/7-day-1000/**"
+      - "functions/api/campaign-*.js"
+      - "functions/campaign-download.js"
+      - "supabase/migrations/*campaign_digital_orders.sql"
       - "scripts/validate-campaign.mjs"
       - ".github/workflows/campaign-quality-check.yml"
   pull_request:
     branches: [main]
     paths:
       - "campaigns/7-day-1000/**"
+      - "functions/api/campaign-*.js"
+      - "functions/campaign-download.js"
+      - "supabase/migrations/*campaign_digital_orders.sql"
       - "scripts/validate-campaign.mjs"
       - ".github/workflows/campaign-quality-check.yml"
   workflow_dispatch:
@@ -21,7 +27,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   campaign-qa:
-    name: Validate campaign assets
+    name: Validate campaign assets and payment safety
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -31,5 +37,11 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: "20"
-      - name: Validate launch package
+      - name: Validate campaign package and security invariants
         run: node scripts/validate-campaign.mjs
+      - name: Syntax-check campaign checkout
+        run: node --input-type=module --check < functions/api/campaign-checkout.js
+      - name: Syntax-check campaign webhook
+        run: node --input-type=module --check < functions/api/campaign-stripe-webhook.js
+      - name: Syntax-check campaign download handler
+        run: node --input-type=module --check < functions/campaign-download.js
