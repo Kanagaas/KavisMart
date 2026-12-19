@@ -1,7 +1,8 @@
 {
   // KavisMart isolated Cloudflare Workers preview configuration.
   // This repository primarily uses Cloudflare Pages and Pages Functions.
-  // Deliberately scope assets to a static app; never upload the repository root.\n  // This is not a Cloudflare Pages Functions migration.
+  // Deliberately scope assets to a static app; never upload the repository root.
+  // This is not a Cloudflare Pages Functions migration.
   "name": "kavismart-preview",
   "compatibility_date": "2026-12-17",
   "workers_dev": true,
