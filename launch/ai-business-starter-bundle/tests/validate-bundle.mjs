@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const root = new URL("../", import.meta.url);
+const read = (name) => readFileSync(new URL(name, root), "utf8");
+const guide = read("product-guide.md");
+const prompts = read("prompt-library.md");
+const csv = read("templates.csv");
+const page = read("sales-page.html");
+const plan = read("launch-plan.md");
+assert.equal((guide.match(/^## \d+\./gm) || []).length, 10, "must contain 10 mini-guides");
+assert.equal((prompts.match(/^\d+\./gm) || []).length, 50, "must contain 50 prompts");
+assert.ok(csv.startsWith("Template,Field,Prompt_or_Instruction"), "CSV header missing");
+assert.ok(page.includes('name="viewport"') && page.includes("@media(max-width:760px)"), "responsive viewport/styles missing");
+assert.ok(page.includes("Checkout not yet enabled") && page.includes("disabled"), "checkout must remain disabled until approved");
+assert.ok(plan.includes("₹5,000"), "budget cap missing");
+assert.ok(!/sk_live_|sk_test_|service_role/i.test([guide,prompts,csv,page,plan].join("\n")), "possible secret-like value found");
+console.log("Bundle source QA passed: 10 guides, 50 prompts, CSV, responsive page, disabled checkout, budget and secret scan.");
